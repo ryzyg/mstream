@@ -26,61 +26,61 @@ const Watch = () => {
 
   const servers = [
     {
-      name: "Server 1",
+      name: "线路 1",
       defaultSandbox: true,
       getUrl: (s, e) =>
         `https://api.cinezo.net/${type}/${id}/${type === "tv" ? `/${s}/${e}` : ""}`,
     },
     {
-      name: "Server 2",
+      name: "线路 2",
       defaultSandbox: true,
       getUrl: (s, e) =>
         `https://vidzen.fun/${type}/${id}/${type === "tv" ? `/${s}/${e}` : ""}`,
     },
     {
-      name: "Server 3",
+      name: "线路 3",
       defaultSandbox: true,
       getUrl: (s, e) =>
         `https://player.vidzee.wtf/embed/${type}/${id}/${type === "tv" ? `/${s}/${e}` : ""}`,
     },
     {
-      name: "Server 4",
+      name: "线路 4",
       defaultSandbox: true,
       getUrl: (s, e) =>
         `https://zoryva.me/embed/${type}/${id}/${type === "tv" ? `/${s}/${e}` : ""}`,
     },,
     {
-      name: "Server 5",
+      name: "线路 5",
       defaultSandbox: true,
       getUrl: (s, e) =>
         `https://player.cinezo.live/embed/${type}/${id}/${type === "tv" ? `/${s}/${e}` : ""}`,
     },
     {
-      name: "Server 6",
+      name: "线路 6",
       defaultSandbox: true,
       getUrl: (s, e) =>
         `https://web.nxsha.app/embed/${type}/${id}/${type === "tv" ? `/${s}/${e}` : ""}`,
     },
     {
-      name: "Server 7",
+      name: "线路 7",
       defaultSandbox: false,
       getUrl: (s, e) =>
         `https://vidnest.fun/${type}/${id}/${type === "tv" ? `/${s}/${e}` : ""}`,
     },
     {
-      name: "Server 8",
+      name: "线路 8",
       defaultSandbox: false,
       getUrl: (s, e) =>
         `https://www.vidy.st/${type}/${id}/${type === "tv" ? `/${s}/${e}` : ""}`,
     },
     {
-      name: "Server 9",
+      name: "线路 9",
       defaultSandbox: false,
       getUrl: (s, e) =>
         `https://vixsrc.to/${type}/${id}/${type === "tv" ? `/${s}/${e}` : ""}`,
     },
     {
-      name: "Server 10",
+      name: "线路 10",
       defaultSandbox: false,
       getUrl: (s, e) =>
         `https://vidcore.io/${type}/${id}/${type === "tv" ? `/${s}/${e}` : ""}`,
@@ -149,7 +149,7 @@ const Watch = () => {
     try {
       setLoading(true);
 
-      const contentRes = await fetch(`/api/${type}/${id}`);
+      const contentRes = await fetch(`/api/${type}/${id}?language=zh-CN`);
       const contentData = await contentRes.json();
       setContentInfo(contentData);
 
@@ -182,7 +182,7 @@ const Watch = () => {
 
   const fetchSeasons = async () => {
     try {
-      const res = await fetch(`/api/tv/${id}`);
+      const res = await fetch(`/api/tv/${id}?language=zh-CN`);
       const data = await res.json();
       const validSeasons = data.seasons || [];
       setSeasons(validSeasons);
@@ -198,7 +198,7 @@ const Watch = () => {
 
   const fetchEpisodes = async (seasonNumber) => {
     try {
-      const res = await fetch(`/api/tv/${id}/season/${seasonNumber}`);
+      const res = await fetch(`/api/tv/${id}/season/${seasonNumber}?language=zh-CN`);
       const data = await res.json();
       setEpisodes(data.episodes || []);
       setCurrentEpisode(1);
@@ -229,7 +229,7 @@ const Watch = () => {
       <div className="watch-page">
         <div className="loading-screen">
           <div className="loading-spinner"></div>
-          <p>Connecting to cinema stream...</p>
+          <p>正在连接播放源…</p>
         </div>
       </div>
     );
@@ -240,10 +240,10 @@ const Watch = () => {
       <div className="watch-page">
         <div className="error-page">
           <div className="error-content">
-            <h1>Content Not Found</h1>
-            <p>The requested media stream could not be loaded.</p>
+            <h1>未找到内容</h1>
+            <p>无法加载所请求的影视内容。</p>
             <button className="back-home-btn" onClick={() => navigate("/")}>
-              <ArrowLeftIcon size={18} /> Back to Home
+              <ArrowLeftIcon size={18} /> 返回首页
             </button>
           </div>
         </div>
@@ -251,7 +251,7 @@ const Watch = () => {
     );
   }
 
-  const title = contentInfo?.title || contentInfo?.name || "Watch";
+  const title = contentInfo?.title || contentInfo?.name || "观看";
   const inLib = id ? isInLibrary(id, type) : false;
 
   return (
@@ -260,8 +260,7 @@ const Watch = () => {
       <div className="watch-header">
         <div className="watch-header-content">
           <button className="back-browse-btn" onClick={() => navigate("/")}>
-            <ArrowLeftIcon size={16} />
-            Back to Browse
+            <ArrowLeftIcon size={16} /> 返回浏览
           </button>
 
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -288,24 +287,20 @@ const Watch = () => {
                 borderColor: inLib ? "var(--brand-hover)" : undefined,
                 color: inLib ? "#ffffff" : undefined,
               }}
-              title={inLib ? "Remove from Library" : "Add to Library"}
+              title={inLib ? "取消收藏" : "加入收藏"}
             >
               {inLib ? (
                 <>
-                  <BookmarkCheckIcon size={16} />
-                  In Library
-                </>
+                  <BookmarkCheckIcon size={16} /> 已收藏 </>
               ) : (
                 <>
-                  <BookmarkIcon size={16} />
-                  Add to Library
-                </>
+                  <BookmarkIcon size={16} /> 加入收藏 </>
               )}
             </button>
 
             {type === "tv" && (
               <div className="season-episode-badge">
-                Season {currentSeason} • Episode {currentEpisode}
+                第 {currentSeason} 季 • 第 {currentEpisode} 集
               </div>
             )}
           </div>
@@ -314,15 +309,13 @@ const Watch = () => {
 
       {/* Modern Breadcrumb */}
       <div className="breadcrumb">
-        <span style={{ cursor: "pointer" }} onClick={() => navigate("/")}>
-          Home
-        </span>
+        <span style={{ cursor: "pointer" }} onClick={() => navigate("/")}> 首页 </span>
         <span className="breadcrumb-separator">/</span>
         <span
           style={{ cursor: "pointer" }}
           onClick={() => navigate(type === "movie" ? "/movies" : "/tv-shows")}
         >
-          {type === "movie" ? "Movies" : "TV Shows"}
+          {type === "movie" ? "电影" : "电视剧"}
         </span>
         <span className="breadcrumb-separator">/</span>
         <span className="breadcrumb-current">{title}</span>
@@ -337,7 +330,7 @@ const Watch = () => {
                 src={getVideoUrl()}
                 className="video-player"
                 allowFullScreen
-                title="Video Player"
+                title="视频播放器"
                 key={`${currentServer}-${currentSeason}-${currentEpisode}-${isSandboxEnabled}`}
                 sandbox={
                   isSandboxEnabled
@@ -360,7 +353,7 @@ const Watch = () => {
                 </h3>
                 <p className="content-overview">
                   {contentInfo?.overview ||
-                    "No overview description available for this title."}
+                    "暂无简介。"}
                 </p>
               </div>
 
@@ -377,9 +370,7 @@ const Watch = () => {
                     htmlFor="serverSelect"
                     className="section-title"
                     style={{ margin: 0, cursor: "pointer" }}
-                  >
-                    Select Server
-                  </label>
+                  > 选择线路 </label>
                   <button
                     type="button"
                     onClick={() => setIsSandboxEnabled((prev) => !prev)}
@@ -401,10 +392,10 @@ const Watch = () => {
                       color: isSandboxEnabled ? "#4ade80" : "#f87171",
                       transition: "all var(--transition-fast, 0.2s ease)",
                     }}
-                    title="Sandbox blocks popups and redirects. Some servers require sandbox to be disabled to play."
+                    title="沙盒可拦截弹窗与跳转；部分线路需要关闭沙盒才能播放。"
                   >
                     <span>
-                      {isSandboxEnabled ? "🛡️ Sandbox: ON" : "⚠️ Sandbox: OFF"}
+                      {isSandboxEnabled ? "🛡️ 沙盒：开" : "⚠️ 沙盒：关"}
                     </span>
                   </button>
                 </div>
@@ -418,7 +409,7 @@ const Watch = () => {
                   {servers.map((server, index) => (
                     <option key={server.name} value={index}>
                       {server.name}{" "}
-                      {server.defaultSandbox ? "🛡️ (Sandbox)" : "⚠️ (No Sandbox)"}
+                      {server.defaultSandbox ? "🛡️（沙盒）" : "⚠️（无沙盒）"}
                     </option>
                   ))}
                 </select>
@@ -430,7 +421,7 @@ const Watch = () => {
           {type === "tv" && (
             <div className="episode-section">
               <div className="season-selector">
-                <label htmlFor="seasonSelect">Select Season</label>
+                <label htmlFor="seasonSelect">选择季</label>
                 <select
                   id="seasonSelect"
                   value={currentSeason}
@@ -442,14 +433,14 @@ const Watch = () => {
                       key={season.season_number}
                       value={season.season_number}
                     >
-                      {season.name} ({season.episode_count} episodes)
+                      {season.name}（共 {season.episode_count} 集）
                     </option>
                   ))}
                 </select>
               </div>
 
               <div className="episodes-grid">
-                <h4 className="episodes-title">Episodes</h4>
+                <h4 className="episodes-title">剧集列表</h4>
                 <div className="episodes-list">
                   {episodes.map((episode) => {
                     const isCurrentEp =
@@ -464,7 +455,7 @@ const Watch = () => {
                         }
                       >
                         <div className="episode-number">
-                          E{episode.episode_number}
+                          第 {episode.episode_number} 集
                         </div>
                         <div className="episode-content">
                           <div className="episode-title">{episode.name}</div>
@@ -478,7 +469,7 @@ const Watch = () => {
                                 }}
                               >
                                 <ClockIcon size={12} />
-                                {episode.runtime}m
+                                {episode.runtime} 分钟
                               </span>
                             )}
                             {episode.air_date && (
@@ -490,8 +481,7 @@ const Watch = () => {
                                 }}
                               >
                                 <CalendarIcon size={12} />
-                                {new Date(episode.air_date).toLocaleDateString(
-                                  undefined,
+                                {new Date(episode.air_date).toLocaleDateString( "zh-CN",
                                   {
                                     year: "numeric",
                                     month: "short",
@@ -513,7 +503,7 @@ const Watch = () => {
 
         {/* Visual Recommendations Sidebar */}
         <aside className="recommendations-sidebar">
-          <h3 className="section-title">Recommended</h3>
+          <h3 className="section-title">为你推荐</h3>
           <div className="recommendations-list">
             {recommendations.length > 0 ? (
               recommendations.map((rec) => (
@@ -575,7 +565,7 @@ const Watch = () => {
               ))
             ) : (
               <div className="no-recommendations">
-                <p>No similar titles found</p>
+                <p>暂无相似推荐</p>
               </div>
             )}
           </div>

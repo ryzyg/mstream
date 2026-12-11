@@ -3,20 +3,20 @@ import { Link } from "react-router-dom";
 import { ExternalLinkIcon, SparkleIcon } from "./Icons";
 
 const NAV_LINKS = [
-  { to: "/", label: "Home" },
-  { to: "/movies", label: "Movies" },
-  { to: "/tv-shows", label: "TV Shows" },
-  { to: "/popular", label: "Popular" },
-  { to: "/library", label: "My Library" },
+  { to: "/", label: "首页" },
+  { to: "/movies", label: "电影" },
+  { to: "/tv-shows", label: "电视剧" },
+  { to: "/popular", label: "热门" },
+  { to: "/library", label: "我的收藏" },
 ];
 
 const PLATFORM_LINKS = [
-  { to: "/about", label: "About MStream" },
-  { to: "/disclaimer", label: "Legal Disclaimer" },
+  { to: "/about", label: "关于 MStream" },
+  { to: "/disclaimer", label: "免责声明" },
   {
     href: "https://github.com/cd-Crypton/mstream",
-    label: "GitHub Source",
-    title: "MStream Open Source Repository on GitHub",
+    label: "GitHub 源码",
+    title: "MStream 在 GitHub 上的开源仓库",
     external: true,
   },
 ];
@@ -26,38 +26,38 @@ const PARTNERS = [
     id: "aidrama",
     href: "https://aidrama.mstream.site/",
     title: "AI Drama",
-    subtitle: "Unlimited AI Drama & Reels",
+    subtitle: "无限畅看 AI 短剧与短视频",
     description:
-      "Want to stream unlimited AI Drama & Reels?",
-    cta: "Watch AI Drama",
-    linkTitle: "Watch AI Drama and Reels Online",
-    ctaTitle: "Stream AI Drama and Reels Online",
+      "想无限畅看 AI 短剧与短视频吗？",
+    cta: "观看 AI 短剧",
+    linkTitle: "在线观看 AI 短剧与短视频",
+    ctaTitle: "在线播放 AI 短剧与短视频",
   },
   {
     id: "panelrift",
     href: "https://panelrift.eu.cc/",
     title: "PanelRift",
-    subtitle: "Free Manhwa & Manga Reader",
+    subtitle: "免费韩漫与漫画阅读器",
     description:
-      "Read thousands of free Manhwa chapters with daily updates.",
-    cta: "Read Manhwa Online",
-    linkTitle: "Read Free Manhwa, Manga, and Webtoons Online at PanelRift",
-    ctaTitle: "Read Free Manhwa and Manga Online on PanelRift",
+      "免费阅读数千话韩漫，每日更新。",
+    cta: "在线看漫画",
+    linkTitle: "在 PanelRift 免费阅读韩漫、漫画与网络漫画",
+    ctaTitle: "在 PanelRift 在线免费阅读韩漫与漫画",
   },
 ];
 
 const BOTTOM_LINKS = [
-  { to: "/about", label: "About" },
-  { to: "/disclaimer", label: "Disclaimer" },
+  { to: "/about", label: "关于" },
+  { to: "/disclaimer", label: "免责声明" },
   {
     href: "https://aidrama.mstream.site/",
     label: "AI Drama",
-    title: "AI Drama - Stream Unlimited AI Drama and Reels",
+    title: "AI Drama - 无限畅看 AI 短剧与短视频",
   },
   {
     href: "https://panelrift.eu.cc/",
-    label: "PanelRift Manhwa",
-    title: "PanelRift - Read Free Manhwa & Webtoons Online",
+    label: "PanelRift 漫画",
+    title: "PanelRift - 免费阅读韩漫与网络漫画",
   },
 ];
 
@@ -70,24 +70,23 @@ const Footer = () => {
         <div className="footer-grid">
           {/* Brand Column */}
           <div className="footer-col footer-col-brand">
-            <Link to="/" className="footer-brand-title" aria-label="MStream Home">
+            <Link to="/" className="footer-brand-title" aria-label="MStream 首页">
               <span className="brand-accent">M</span>STREAM
             </Link>
 
             <p className="footer-brand-desc">
-              Your free cinematic portal for streaming trending movies, TV
-              shows, and top-tier anime in ultra-crisp high definition.
+              你的免费影视门户，以超清画质观看热门电影、电视剧与精品动漫。
             </p>
 
             <div className="footer-status-pill">
               <span className="status-dot" aria-hidden="true" />
-              <span>Ultra-Fast Cinema Architecture</span>
+              <span>极速影院架构</span>
             </div>
           </div>
 
           {/* Navigation Column */}
-          <nav className="footer-col" aria-label="Footer navigation">
-            <h4 className="footer-heading">Navigation</h4>
+          <nav className="footer-col" aria-label="页脚导航">
+            <h4 className="footer-heading">导航</h4>
             <ul className="footer-nav-list">
               {NAV_LINKS.map((l) => (
                 <li key={l.to}>
@@ -98,8 +97,8 @@ const Footer = () => {
           </nav>
 
           {/* Platform / Legal Column */}
-          <nav className="footer-col" aria-label="Platform links">
-            <h4 className="footer-heading">Platform</h4>
+          <nav className="footer-col" aria-label="平台链接">
+            <h4 className="footer-heading">平台</h4>
             <ul className="footer-nav-list">
               {PLATFORM_LINKS.map((l) => (
                 <li key={l.label}>
@@ -112,7 +111,7 @@ const Footer = () => {
                       title={l.title}
                     >
                       {l.label} <ExternalLinkIcon size={12} aria-hidden="true" />
-                      <span className="sr-only"> (opens in a new tab)</span>
+                      <span className="sr-only"> （在新标签页打开）</span>
                     </a>
                   ) : (
                     <Link to={l.to}>{l.label}</Link>
@@ -127,7 +126,7 @@ const Footer = () => {
             <h4 className="footer-heading">
               <span className="partner-badge-glow">
                 <SparkleIcon size={13} aria-hidden="true" />
-                Explore Our Platforms
+                探索我们的平台
               </span>
             </h4>
 
@@ -145,7 +144,7 @@ const Footer = () => {
                     >
                       {p.title}
                       <ExternalLinkIcon size={13} aria-hidden="true" />
-                      <span className="sr-only"> (opens in a new tab)</span>
+                      <span className="sr-only"> （在新标签页打开）</span>
                     </a>
 
                     <span className="partner-subtitle">{p.subtitle}</span>
@@ -165,7 +164,7 @@ const Footer = () => {
                   <span className="partner-arrow" aria-hidden="true">
                     &rarr;
                   </span>
-                  <span className="sr-only"> (opens in a new tab)</span>
+                  <span className="sr-only"> （在新标签页打开）</span>
                 </a>
               </article>
             ))}
@@ -175,8 +174,7 @@ const Footer = () => {
         {/* Footer Bottom Strip */}
         <div className="footer-bottom">
           <p className="footer-copy">
-            &copy; {currentYear} MSTREAM. Curated for cinema &amp;
-            entertainment enthusiasts.
+            &copy; {currentYear} MSTREAM. 为影迷与娱乐爱好者精心打造。
           </p>
 
           <div className="footer-bottom-links">
@@ -196,7 +194,7 @@ const Footer = () => {
                     title={l.title}
                   >
                     {l.label}
-                    <span className="sr-only"> (opens in a new tab)</span>
+                    <span className="sr-only"> （在新标签页打开）</span>
                   </a>
                 ) : (
                   <Link to={l.to}>{l.label}</Link>

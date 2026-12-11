@@ -23,7 +23,7 @@ const TVShows = () => {
     include_adult: searchParams.get("include_adult") === "true" || false,
     include_null_first_air_dates:
       searchParams.get("include_null_first_air_dates") === "true" || false,
-    language: searchParams.get("language") || "en-US",
+    language: searchParams.get("language") || "zh-CN",
     page: parseInt(searchParams.get("page")) || 1,
     first_air_date_year: searchParams.get("first_air_date_year")
       ? parseInt(searchParams.get("first_air_date_year"))
@@ -98,7 +98,7 @@ const TVShows = () => {
       sort_by: "popularity.desc",
       include_adult: false,
       include_null_first_air_dates: false,
-      language: "en-US",
+      language: "zh-CN",
       page: 1,
     });
   };
@@ -106,9 +106,9 @@ const TVShows = () => {
   return (
     <div className="tv-shows-page">
       <div className="page-header">
-        <h1>TV Series</h1>
+        <h1>电视剧</h1>
         <p>
-          Binge-worthy shows, anime, and trending international drama series
+          值得一追的好剧、动漫与热门国际剧集
         </p>
         <div className="clear-filters-container">
           <button
@@ -117,7 +117,7 @@ const TVShows = () => {
             onClick={clearFilters}
           >
             <CloseIcon size={14} />
-            Clear All Filters
+            清除全部筛选
           </button>
         </div>
       </div>
@@ -125,27 +125,23 @@ const TVShows = () => {
       <div className="filters-section">
         <div className="filter-row">
           <div className="filter-group">
-            <label htmlFor="tvSortBySelect">Sort By</label>
+            <label htmlFor="tvSortBySelect">排序方式</label>
             <select
               id="tvSortBySelect"
               value={filters.sort_by}
               onChange={(e) => handleFilterChange({ sort_by: e.target.value })}
             >
-              <option value="popularity.desc">Popularity (High to Low)</option>
-              <option value="popularity.asc">Popularity (Low to High)</option>
-              <option value="vote_average.desc">Rating (Highest First)</option>
-              <option value="vote_average.asc">Rating (Lowest First)</option>
-              <option value="first_air_date.desc">
-                First Air Date (Newest)
-              </option>
-              <option value="first_air_date.asc">
-                First Air Date (Oldest)
-              </option>
+              <option value="popularity.desc">热度（从高到低）</option>
+              <option value="popularity.asc">热度（从低到高）</option>
+              <option value="vote_average.desc">评分（从高到低）</option>
+              <option value="vote_average.asc">评分（从低到高）</option>
+              <option value="first_air_date.desc"> 首播日期（最新） </option>
+              <option value="first_air_date.asc"> 首播日期（最早） </option>
             </select>
           </div>
 
           <div className="filter-group">
-            <label htmlFor="tvYearSelect">First Air Year</label>
+            <label htmlFor="tvYearSelect">首播年份</label>
             <select
               id="tvYearSelect"
               value={filters.first_air_date_year || ""}
@@ -157,7 +153,7 @@ const TVShows = () => {
                 })
               }
             >
-              <option value="">All Years</option>
+              <option value="">全部年份</option>
               {Array.from(
                 { length: new Date().getFullYear() - 1930 + 1 },
                 (_, i) => new Date().getFullYear() - i,
@@ -170,7 +166,7 @@ const TVShows = () => {
           </div>
 
           <div className="filter-group">
-            <label htmlFor="tvGenreSelect">Genre</label>
+            <label htmlFor="tvGenreSelect">类型</label>
             <select
               id="tvGenreSelect"
               value={filters.with_genres || ""}
@@ -180,7 +176,7 @@ const TVShows = () => {
                 })
               }
             >
-              <option value="">All Genres</option>
+              <option value="">全部类型</option>
               {Array.from(tvGenres.entries()).map(([id, name]) => (
                 <option key={id} value={id}>
                   {name}
@@ -190,7 +186,7 @@ const TVShows = () => {
           </div>
 
           <div className="filter-group">
-            <label htmlFor="tvStatusSelect">Show Status</label>
+            <label htmlFor="tvStatusSelect">剧集状态</label>
             <select
               id="tvStatusSelect"
               value={filters.with_status || ""}
@@ -200,13 +196,13 @@ const TVShows = () => {
                 })
               }
             >
-              <option value="">All Statuses</option>
-              <option value="0">Returning Series</option>
-              <option value="1">Planned</option>
-              <option value="2">In Production</option>
-              <option value="3">Ended</option>
-              <option value="4">Cancelled</option>
-              <option value="5">Pilot</option>
+              <option value="">全部状态</option>
+              <option value="0">连载中</option>
+              <option value="1">筹备中</option>
+              <option value="2">制作中</option>
+              <option value="3">已完结</option>
+              <option value="4">已取消</option>
+              <option value="5">试播集</option>
             </select>
           </div>
         </div>
@@ -215,13 +211,13 @@ const TVShows = () => {
       {loading ? (
         <div className="loading-screen" style={{ minHeight: "350px" }}>
           <div className="loading-spinner"></div>
-          <p>Loading TV series...</p>
+          <p>正在加载电视剧…</p>
         </div>
       ) : (
         <>
           <div className="content-rows">
             <MovieRow
-              title={`TV Series (Page ${filters.page})`}
+              title={`电视剧（第 ${filters.page} 页）`}
               items={tvShows}
               onItemClick={handleItemClick}
             />
@@ -232,25 +228,20 @@ const TVShows = () => {
               type="button"
               disabled={filters.page === 1}
               onClick={() => handlePageChange(filters.page - 1)}
-              aria-label="Previous page"
+              aria-label="上一页"
             >
-              <ChevronLeftIcon size={16} />
-              Previous
-            </button>
+              <ChevronLeftIcon size={16} /> 上一页 </button>
 
             <span>
-              Page <strong>{filters.page}</strong> of {totalPages}
+              第 <strong>{filters.page}</strong> 页，共 {totalPages} 页
             </span>
 
             <button
               type="button"
               disabled={filters.page === totalPages}
               onClick={() => handlePageChange(filters.page + 1)}
-              aria-label="Next page"
-            >
-              Next
-              <ChevronRightIcon size={16} />
-            </button>
+              aria-label="下一页"
+            > 下一页 <ChevronRightIcon size={16} /> </button>
           </div>
         </>
       )}

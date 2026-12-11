@@ -59,8 +59,8 @@ const MovieCard = ({ item, onClick }) => {
           type="button"
           className={`card-bookmark-btn ${inLib ? "in-library" : ""}`}
           onClick={handleBookmarkClick}
-          aria-label={inLib ? "Remove from Library" : "Add to Library"}
-          title={inLib ? "Remove from Library" : "Add to Library"}
+          aria-label={inLib ? "取消收藏" : "加入收藏"}
+          title={inLib ? "取消收藏" : "加入收藏"}
         >
           {inLib ? <BookmarkCheckIcon size={15} /> : <BookmarkIcon size={15} />}
         </button>
@@ -72,9 +72,7 @@ const MovieCard = ({ item, onClick }) => {
             tabIndex={-1}
             aria-hidden="true"
           >
-            <PlayIcon size={14} />
-            Play
-          </button>
+            <PlayIcon size={14} /> 播放 </button>
         </div>
       </div>
 
@@ -89,9 +87,7 @@ const MovieCard = ({ item, onClick }) => {
               {rating}
             </span>
           ) : (
-            <span className="rating" style={{ color: "var(--text-muted)" }}>
-              NR
-            </span>
+            <span className="rating" style={{ color: "var(--text-muted)" }}> 无评分 </span>
           )}
           {year && <span className="year">{year}</span>}
         </div>

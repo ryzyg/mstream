@@ -20,22 +20,18 @@ const TrendingSidebar = ({
             type="button"
             className={`time-toggle-btn ${timeWindow === "week" ? "active" : ""}`}
             onClick={() => onTimeWindowToggle("week")}
-          >
-            This Week
-          </button>
+          > 本周 </button>
           <button
             type="button"
             className={`time-toggle-btn ${timeWindow === "day" ? "active" : ""}`}
             onClick={() => onTimeWindowToggle("day")}
-          >
-            Today
-          </button>
+          > 今日 </button>
         </div>
       </div>
 
       <div className="trending-columns">
         <div className="trending-column">
-          <h3 className="column-title">Trending Movies</h3>
+          <h3 className="column-title">热门电影</h3>
           <div className="trending-list">
             {trendingMovies.slice(0, 5).map((movie) => (
               <div
@@ -54,7 +50,7 @@ const TrendingSidebar = ({
                     />
                   ) : (
                     <div className="poster-placeholder">
-                      <span>No Image</span>
+                      <span>暂无图片</span>
                     </div>
                   )}
                 </div>
@@ -73,7 +69,7 @@ const TrendingSidebar = ({
         </div>
 
         <div className="trending-column">
-          <h3 className="column-title">Trending TV Shows</h3>
+          <h3 className="column-title">热门电视剧</h3>
           <div className="trending-list">
             {trendingTV.slice(0, 5).map((tvShow) => (
               <div
@@ -92,7 +88,7 @@ const TrendingSidebar = ({
                     />
                   ) : (
                     <div className="poster-placeholder">
-                      <span>No Image</span>
+                      <span>暂无图片</span>
                     </div>
                   )}
                 </div>

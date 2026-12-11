@@ -3,8 +3,8 @@
 "short_name": "mstream",
 "start_url": "/",
 "display": "standalone",
-"description": "Web application for Movie and TV Shows streaming.",
-"lang": "en",
+"description": "电影与电视剧在线观看应用。",
+"lang": "zh-CN",
 "dir": "auto",
 "theme_color": "#e50914",
 "background_color": "#000",
@@ -53,50 +53,50 @@
         "sizes": "1600x805",
         "type": "image/png",
         "form_factor": "wide",
-        "description": "A screenshot of the home page - web"
+        "description": "首页截图 - 网页版"
     },
     {
         "src": "/img/landingpage-mobile.webp",
         "sizes": "390x760",
         "type": "image/png",
         "form_factor": "narrow",
-        "description": "A screenshot of the home page - mobile"
+        "description": "首页截图 - 移动版"
     }
 ],
 "related_applications": [],
 "prefer_related_applications": false,
 "shortcuts": [
     {
-      "name": "Home Page",
+      "name": "首页",
       "url": "/home",
-      "description": "Home page for MSTREAM",
+      "description": "MSTREAM 首页",
       "icons": [{
         "src": "/icons/favicon-96x96.png",
         "sizes": "96x96"
       }]
     },
     {
-      "name": "Movie Page",
+      "name": "电影",
       "url": "/movies",
-      "description": "Movie page for MSTREAM",
+      "description": "MSTREAM 电影页",
       "icons": [{
         "src": "/icons/favicon-96x96.png",
         "sizes": "96x96"
       }]
     },
     {
-      "name": "TV Shows Page",
+      "name": "电视剧",
       "url": "/tv-shows",
-      "description": "TV Shows page for MSTREAM",
+      "description": "MSTREAM 电视剧页",
       "icons": [{
         "src": "/icons/favicon-96x96.png",
         "sizes": "96x96"
       }]
     },
     {
-      "name": "Popular Page",
+      "name": "热门",
       "url": "/popular",
-      "description": "Popular page for MSTREAM",
+      "description": "MSTREAM 热门页",
       "icons": [{
         "src": "/icons/favicon-96x96.png",
         "sizes": "96x96"

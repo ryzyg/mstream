@@ -77,7 +77,7 @@ const SearchModal = ({
         <button
           className="modal-close"
           onClick={handleClose}
-          aria-label="Close search"
+          aria-label="关闭搜索"
         >
           <CloseIcon size={20} />
         </button>
@@ -97,7 +97,7 @@ const SearchModal = ({
           <input
             ref={inputRef}
             type="text"
-            placeholder="Search movies, TV series, anime..."
+            placeholder="搜索电影、电视剧、动漫…"
             value={query}
             onChange={handleInputChange}
             className="navbar-search-input"
@@ -127,7 +127,7 @@ const SearchModal = ({
             </div>
           ) : query && !isSearching ? (
             <div className="search-no-results">
-              <p>No titles found matching "{query}"</p>
+              <p>未找到“{query}”相关影视</p>
             </div>
           ) : query && isSearching ? (
             <div className="search-loading">
@@ -135,11 +135,11 @@ const SearchModal = ({
                 className="loading-spinner"
                 style={{ margin: "0 auto 12px" }}
               ></div>
-              <p>Searching titles...</p>
+              <p>正在搜索…</p>
             </div>
           ) : (
             <div className="search-no-results">
-              <p>Start typing to search across movies, TV shows, and anime</p>
+              <p>输入关键词，搜索电影、电视剧与动漫</p>
             </div>
           )}
         </div>

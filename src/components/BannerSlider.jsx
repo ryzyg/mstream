@@ -68,7 +68,7 @@ const BannerSlider = ({ movies, onItemClick }) => {
                 <div className="now-playing-overlay">
                   <span className="now-playing-badge">
                     <span className="now-playing-dot" />
-                    Now Showing
+                    正在热映
                   </span>
                 </div>
 
@@ -92,33 +92,25 @@ const BannerSlider = ({ movies, onItemClick }) => {
                     href={`/watch?type=${currentMovie.media_type || "movie"}&id=${currentMovie.id}`}
                     className="btn btn-primary"
                   >
-                    <PlayIcon size={18} />
-                    Play
-                  </a>
+                    <PlayIcon size={18} /> 播放 </a>
                   <button
                     type="button"
                     className="btn btn-secondary"
                     onClick={() => onItemClick(currentMovie)}
                   >
-                    <InfoIcon size={18} />
-                    More
-                  </button>
+                    <InfoIcon size={18} /> 更多 </button>
                   <button
                     type="button"
                     className={`btn ${inLib ? "btn-primary" : "btn-secondary"}`}
                     onClick={() => toggleLibrary(currentMovie)}
-                    title={inLib ? "Remove from Library" : "Add to Library"}
+                    title={inLib ? "取消收藏" : "加入收藏"}
                   >
                     {inLib ? (
                       <>
-                        <BookmarkCheckIcon size={18} />
-                        In Library
-                      </>
+                        <BookmarkCheckIcon size={18} /> 已收藏 </>
                     ) : (
                       <>
-                        <BookmarkIcon size={18} />
-                        Save
-                      </>
+                        <BookmarkIcon size={18} /> 收藏 </>
                     )}
                   </button>
                 </div>
@@ -135,7 +127,7 @@ const BannerSlider = ({ movies, onItemClick }) => {
             type="button"
             className={`banner-dot ${index === currentSlide ? "active" : ""}`}
             onClick={() => goToSlide(index)}
-            aria-label={`Go to slide ${index + 1}`}
+            aria-label={`转到第 ${index + 1} 张`}
           />
         ))}
       </div>

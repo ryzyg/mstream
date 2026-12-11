@@ -114,7 +114,7 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
   return (
     <nav className={`navbar ${isScrolled ? "scrolled" : ""}`}>
       <div className="navbar-container">
-        <Link to="/" className="navbar-logo" aria-label="MSTREAM Home">
+        <Link to="/" className="navbar-logo" aria-label="MSTREAM 首页">
           <img
             src="/logo/mstream-new.png"
             alt="MSTREAM"
@@ -123,34 +123,30 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
         </Link>
 
         <div className="navbar-links">
-          <Link to="/" className={`nav-link ${isCurrent("/") ? "active" : ""}`}>
-            Home
-          </Link>
+          <Link to="/" className={`nav-link ${isCurrent("/") ? "active" : ""}`}> 首页 </Link>
           <Link
             to="/tv-shows"
             className={`nav-link ${isCurrent("/tv-shows") ? "active" : ""}`}
           >
-            TV Shows
+            电视剧
           </Link>
           <Link
             to="/movies"
             className={`nav-link ${isCurrent("/movies") ? "active" : ""}`}
           >
-            Movies
+            电影
           </Link>
           <Link
             to="/popular"
             className={`nav-link ${isCurrent("/popular") ? "active" : ""}`}
           >
-            Popular
+            热门
           </Link>
           <Link
             to="/library"
             className={`nav-link ${isCurrent("/library") ? "active" : ""}`}
           >
-            <BookmarkIcon size={16} />
-            Library
-            {libraryCount > 0 && (
+            <BookmarkIcon size={16} /> 收藏 {libraryCount > 0 && (
               <span className="nav-badge">{libraryCount}</span>
             )}
           </Link>
@@ -165,21 +161,21 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
             </span>
             <input
               type="text"
-              placeholder="Search movies and TV shows..."
+              placeholder="搜索电影和电视剧…"
               value={searchQuery}
               onChange={handleInputChange}
               onFocus={handleInputFocus}
               onBlur={handleSearchBlur}
               className="navbar-search-input"
               autoComplete="off"
-              aria-label="Search movies and TV shows"
+              aria-label="搜索电影和电视剧"
             />
             {searchQuery && (
               <button
                 type="button"
                 className="search-clear-btn"
                 onClick={handleClearSearch}
-                aria-label="Clear search query"
+                aria-label="清除搜索内容"
               >
                 <CloseIcon size={16} />
               </button>
@@ -205,7 +201,7 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
                             />
                           ) : (
                             <div className="poster-placeholder">
-                              <span>No Image</span>
+                              <span>暂无图片</span>
                             </div>
                           )}
                         </div>
@@ -247,11 +243,11 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
                     ))
                   ) : isSearching ? (
                     <div className="search-loading">
-                      <p>Searching titles...</p>
+                      <p>正在搜索…</p>
                     </div>
                   ) : (
                     <div className="search-no-results">
-                      <p>No titles found for "{searchQuery}"</p>
+                      <p>未找到“{searchQuery}”相关影视</p>
                     </div>
                   )}
                 </div>
@@ -263,7 +259,7 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
         <button
           className={`menu-toggle ${isMenuOpen ? "open" : ""}`}
           onClick={toggleMenu}
-          aria-label="Toggle navigation menu"
+          aria-label="打开或关闭导航菜单"
           aria-expanded={isMenuOpen}
         >
           <span></span>
@@ -273,11 +269,11 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
 
         <div className={`side-menu ${isMenuOpen ? "open" : ""}`}>
           <div className="side-menu-header">
-            <h3>Menu</h3>
+            <h3>菜单</h3>
             <button
               className="close-menu"
               onClick={closeMenu}
-              aria-label="Close menu"
+              aria-label="关闭菜单"
             >
               <CloseIcon size={18} />
             </button>
@@ -287,41 +283,31 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
               to="/"
               className={`nav-link ${isCurrent("/") ? "active" : ""}`}
               onClick={closeMenu}
-            >
-              Home
-            </Link>
+            > 首页 </Link>
             <Link
               to="/tv-shows"
               className={`nav-link ${isCurrent("/tv-shows") ? "active" : ""}`}
               onClick={closeMenu}
             >
-              <TvIcon size={18} />
-              TV Shows
-            </Link>
+              <TvIcon size={18} /> 电视剧 </Link>
             <Link
               to="/movies"
               className={`nav-link ${isCurrent("/movies") ? "active" : ""}`}
               onClick={closeMenu}
             >
-              <FilmIcon size={18} />
-              Movies
-            </Link>
+              <FilmIcon size={18} /> 电影 </Link>
             <Link
               to="/popular"
               className={`nav-link ${isCurrent("/popular") ? "active" : ""}`}
               onClick={closeMenu}
             >
-              <FlameIcon size={18} fill="currentColor" />
-              Popular
-            </Link>
+              <FlameIcon size={18} fill="currentColor" /> 热门 </Link>
             <Link
               to="/library"
               className={`nav-link ${isCurrent("/library") ? "active" : ""}`}
               onClick={closeMenu}
             >
-              <BookmarkIcon size={18} />
-              Library
-              {libraryCount > 0 && (
+              <BookmarkIcon size={18} /> 收藏 {libraryCount > 0 && (
                 <span className="nav-badge">{libraryCount}</span>
               )}
             </Link>

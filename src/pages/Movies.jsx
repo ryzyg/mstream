@@ -22,7 +22,7 @@ const Movies = () => {
     sort_by: searchParams.get("sort_by") || "popularity.desc",
     include_adult: searchParams.get("include_adult") === "true" || false,
     include_video: searchParams.get("include_video") === "true" || false,
-    language: searchParams.get("language") || "en-US",
+    language: searchParams.get("language") || "zh-CN",
     page: parseInt(searchParams.get("page")) || 1,
     year: searchParams.get("year")
       ? parseInt(searchParams.get("year"))
@@ -99,7 +99,7 @@ const Movies = () => {
       sort_by: "popularity.desc",
       include_adult: false,
       include_video: false,
-      language: "en-US",
+      language: "zh-CN",
       page: 1,
     });
   };
@@ -107,10 +107,9 @@ const Movies = () => {
   return (
     <div className="movies-page">
       <div className="page-header">
-        <h1>Discover Movies</h1>
+        <h1>发现电影</h1>
         <p>
-          Explore thousands of blockbusters, award winners, and cinematic
-          masterpieces
+          探索数千部大片、获奖佳作与影史经典
         </p>
         <div className="clear-filters-container">
           <button
@@ -119,7 +118,7 @@ const Movies = () => {
             onClick={clearFilters}
           >
             <CloseIcon size={14} />
-            Clear All Filters
+            清除全部筛选
           </button>
         </div>
       </div>
@@ -127,30 +126,26 @@ const Movies = () => {
       <div className="filters-section">
         <div className="filter-row">
           <div className="filter-group">
-            <label htmlFor="sortBySelect">Sort By</label>
+            <label htmlFor="sortBySelect">排序方式</label>
             <select
               id="sortBySelect"
               value={filters.sort_by}
               onChange={(e) => handleFilterChange({ sort_by: e.target.value })}
             >
-              <option value="popularity.desc">Popularity (High to Low)</option>
-              <option value="popularity.asc">Popularity (Low to High)</option>
-              <option value="vote_average.desc">Rating (Highest First)</option>
-              <option value="vote_average.asc">Rating (Lowest First)</option>
-              <option value="primary_release_date.desc">
-                Release Date (Newest)
-              </option>
-              <option value="primary_release_date.asc">
-                Release Date (Oldest)
-              </option>
-              <option value="revenue.desc">Revenue (Highest)</option>
-              <option value="title.asc">Title (A - Z)</option>
-              <option value="title.desc">Title (Z - A)</option>
+              <option value="popularity.desc">热度（从高到低）</option>
+              <option value="popularity.asc">热度（从低到高）</option>
+              <option value="vote_average.desc">评分（从高到低）</option>
+              <option value="vote_average.asc">评分（从低到高）</option>
+              <option value="primary_release_date.desc"> 上映日期（最新） </option>
+              <option value="primary_release_date.asc"> 上映日期（最早） </option>
+              <option value="revenue.desc">票房（最高）</option>
+              <option value="title.asc">片名（A - Z）</option>
+              <option value="title.desc">片名（Z - A）</option>
             </select>
           </div>
 
           <div className="filter-group">
-            <label htmlFor="yearSelect">Release Year</label>
+            <label htmlFor="yearSelect">上映年份</label>
             <select
               id="yearSelect"
               value={filters.year || ""}
@@ -160,7 +155,7 @@ const Movies = () => {
                 })
               }
             >
-              <option value="">All Years</option>
+              <option value="">全部年份</option>
               {Array.from(
                 { length: new Date().getFullYear() - 1930 + 1 },
                 (_, i) => new Date().getFullYear() - i,
@@ -173,7 +168,7 @@ const Movies = () => {
           </div>
 
           <div className="filter-group">
-            <label htmlFor="genreSelect">Genre</label>
+            <label htmlFor="genreSelect">类型</label>
             <select
               id="genreSelect"
               value={filters.with_genres || ""}
@@ -183,7 +178,7 @@ const Movies = () => {
                 })
               }
             >
-              <option value="">All Genres</option>
+              <option value="">全部类型</option>
               {Array.from(movieGenres.entries()).map(([id, name]) => (
                 <option key={id} value={id}>
                   {name}
@@ -193,7 +188,7 @@ const Movies = () => {
           </div>
 
           <div className="filter-group">
-            <label htmlFor="ratingSelect">Minimum Rating</label>
+            <label htmlFor="ratingSelect">最低评分</label>
             <select
               id="ratingSelect"
               value={filters["vote_average.gte"] || ""}
@@ -205,11 +200,11 @@ const Movies = () => {
                 })
               }
             >
-              <option value="">Any Rating</option>
-              <option value="8">8.0+ Exceptional</option>
-              <option value="7">7.0+ Great</option>
-              <option value="6">6.0+ Good</option>
-              <option value="5">5.0+ Average</option>
+              <option value="">不限评分</option>
+              <option value="8">8.0 分以上 · 佳作</option>
+              <option value="7">7.0 分以上 · 优秀</option>
+              <option value="6">6.0 分以上 · 良好</option>
+              <option value="5">5.0 分以上 · 一般</option>
             </select>
           </div>
         </div>
@@ -218,13 +213,13 @@ const Movies = () => {
       {loading ? (
         <div className="loading-screen" style={{ minHeight: "350px" }}>
           <div className="loading-spinner"></div>
-          <p>Loading curated movies...</p>
+          <p>正在加载精选电影…</p>
         </div>
       ) : (
         <>
           <div className="content-rows">
             <MovieRow
-              title={`Movies (Page ${filters.page})`}
+              title={`电影（第 ${filters.page} 页）`}
               items={movies}
               onItemClick={handleItemClick}
             />
@@ -235,25 +230,20 @@ const Movies = () => {
               type="button"
               disabled={filters.page === 1}
               onClick={() => handlePageChange(filters.page - 1)}
-              aria-label="Previous page"
+              aria-label="上一页"
             >
-              <ChevronLeftIcon size={16} />
-              Previous
-            </button>
+              <ChevronLeftIcon size={16} /> 上一页 </button>
 
             <span>
-              Page <strong>{filters.page}</strong> of {totalPages}
+              第 <strong>{filters.page}</strong> 页，共 {totalPages} 页
             </span>
 
             <button
               type="button"
               disabled={filters.page === totalPages}
               onClick={() => handlePageChange(filters.page + 1)}
-              aria-label="Next page"
-            >
-              Next
-              <ChevronRightIcon size={16} />
-            </button>
+              aria-label="下一页"
+            > 下一页 <ChevronRightIcon size={16} /> </button>
           </div>
         </>
       )}

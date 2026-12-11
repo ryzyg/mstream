@@ -5,75 +5,58 @@ const Disclaimer = () => {
   return (
     <div className="static-page">
       <div className="static-container">
-        <h1>Disclaimer</h1>
+        <h1>免责声明</h1>
 
         <div className="disclaimer-content">
           <section className="disclaimer-section">
-            <h2>Content Notice</h2>
+            <h2>内容声明</h2>
             <p>
               <strong>
-                MStream does not host any video files on its servers.
+                MStream 的服务器上不托管任何视频文件。
               </strong>{" "}
-              All content indexed or presented on this platform is sourced from
-              non-affiliated third parties. The application acts as a discovery
-              and playback interface for content publicly accessible across the
-              web.
+              本平台索引或展示的全部内容均来自无关联的第三方。本应用仅作为发现与播放界面，用于访问互联网上公开可得的内容。
             </p>
           </section>
 
           <section className="disclaimer-section">
-            <h2>Intellectual Property & Liability</h2>
+            <h2>知识产权与责任</h2>
             <p>
-              We do not accept responsibility for content hosted on external
-              third-party servers and shall have no liability in respect of any
-              such content. All trademarks, media assets, posters, titles, and
-              copyrights belong to their respective production companies,
-              studios, and rights holders.
+              对于托管在外部第三方服务器上的内容，我们不承担任何责任，亦不对此类内容负有任何法律责任。所有商标、媒体素材、海报、片名与版权均归其各自的制作公司、影业与权利人所有。
             </p>
           </section>
 
           <section className="disclaimer-section">
-            <h2>Educational & Demonstration Use</h2>
+            <h2>教育与演示用途</h2>
             <p>
-              This site is provided for educational demonstration of modern
-              single-page web applications. MStream is an experimental project
-              and is not intended as a commercial subscription service.
+              本站用于现代单页 Web 应用的教育演示。MStream 是一个实验性项目，并非商业订阅服务。
             </p>
             <p>
               <strong>
-                We strongly encourage users to support the creative community
-                and entertainment industry by watching content through official
-                licensed platforms.
+                我们强烈鼓励用户通过官方授权平台观看内容，以支持创作社群与娱乐产业。
               </strong>
             </p>
           </section>
 
           <section className="disclaimer-section">
-            <h2>User Responsibility</h2>
-            <p>Users of MStream are solely responsible for:</p>
+            <h2>用户责任</h2>
+            <p>MStream 用户须自行负责：</p>
             <ul className="responsibility-list">
               <li>
-                Complying with local jurisdiction laws and regulations regarding
-                streaming content
+                遵守当地关于流媒体内容的法律法规
               </li>
               <li>
-                Ensuring lawful rights to access content in their geographic
-                territory
+                确保在其所在地区拥有合法访问内容的权利
               </li>
               <li>
-                Supporting independent artists and content creators through
-                official channels
+                通过官方渠道支持独立艺术家与内容创作者
               </li>
             </ul>
           </section>
 
           <section className="disclaimer-section">
-            <h2>Technical Information</h2>
+            <h2>技术信息</h2>
             <p>
-              MStream utilizes The Movie Database (TMDB) API for movie and TV
-              show information, including titles, descriptions, ratings, cast
-              lists, poster artwork, and release dates. This data is utilized
-              under the terms of TMDB API guidelines.
+              MStream 使用 The Movie Database（TMDB）API 获取电影与电视剧信息，包括片名、简介、评分、演职员表、海报与上映日期。相关数据的使用遵循 TMDB API 规范条款。
             </p>
           </section>
 
@@ -81,18 +64,16 @@ const Disclaimer = () => {
             <div className="warning-banner">
               <h3>
                 <WarningIcon size={20} />
-                Important Notice
+                重要提示
               </h3>
               <p>
-                The developers of MStream are not responsible for any issues
-                that may arise from the use of this application. Users must
-                ensure compliance with all applicable laws in their territory.
+                MStream 开发者不对因使用本应用而可能产生的任何问题负责。用户必须确保遵守其所在地区的所有适用法律。
               </p>
             </div>
           </section>
 
           <section className="disclaimer-section support-section">
-            <h2>Support Official Platforms</h2>
+            <h2>支持官方平台</h2>
             <p
               style={{
                 textAlign: "center",
@@ -100,8 +81,7 @@ const Disclaimer = () => {
                 color: "var(--text-secondary)",
               }}
             >
-              Support filmmakers and creators by subscribing to official
-              streaming services:
+              订阅官方流媒体服务，支持电影人与创作者：
             </p>
             <div className="platform-list">
               <a
@@ -149,12 +129,8 @@ const Disclaimer = () => {
         </div>
 
         <div className="static-links">
-          <Link to="/about" className="static-link">
-            About Us
-          </Link>
-          <Link to="/" className="static-link">
-            Back to Home
-          </Link>
+          <Link to="/about" className="static-link"> 关于我们 </Link>
+          <Link to="/" className="static-link"> 返回首页 </Link>
         </div>
       </div>
     </div>

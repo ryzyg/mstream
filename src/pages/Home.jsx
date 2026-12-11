@@ -124,7 +124,7 @@ const Home = () => {
     return (
       <div className="loading-screen">
         <div className="loading-spinner"></div>
-        <p>Loading curated cinema...</p>
+        <p>正在加载精选影视…</p>
       </div>
     );
   }
@@ -144,7 +144,7 @@ const Home = () => {
         <div
           className="time-window-toggle"
           role="tablist"
-          aria-label="Trending period selection"
+          aria-label="热门榜单时间范围"
         >
           <button
             type="button"
@@ -152,18 +152,14 @@ const Home = () => {
             onClick={() => handleTimeWindowToggle("week")}
             role="tab"
             aria-selected={timeWindow === "week"}
-          >
-            This Week
-          </button>
+          > 本周 </button>
           <button
             type="button"
             className={`toggle-segment-btn ${timeWindow === "day" ? "active" : ""}`}
             onClick={() => handleTimeWindowToggle("day")}
             role="tab"
             aria-selected={timeWindow === "day"}
-          >
-            Today
-          </button>
+          > 今日 </button>
         </div>
       </div>
 
@@ -173,7 +169,7 @@ const Home = () => {
           {trendingMovies.length > 0 && (
             <div className="trending-column">
               <MovieRow
-                title={`Trending Movies (${timeWindow === "day" ? "Today" : "This Week"})`}
+                title={`热门电影（${timeWindow === "day" ? "今日" : "本周"}）`}
                 items={trendingMovies.slice(0, 15)}
                 onItemClick={handleItemClick}
                 columns={3}
@@ -184,7 +180,7 @@ const Home = () => {
           {trendingTV.length > 0 && (
             <div className="trending-column">
               <MovieRow
-                title={`Trending TV Shows (${timeWindow === "day" ? "Today" : "This Week"})`}
+                title={`热门电视剧（${timeWindow === "day" ? "今日" : "本周"}）`}
                 items={trendingTV.slice(0, 15)}
                 onItemClick={handleItemClick}
                 columns={3}
@@ -196,7 +192,7 @@ const Home = () => {
         {/* Trending Anime Row */}
         {trendingAnime.length > 0 && (
           <MovieRow
-            title="Trending Anime"
+            title="热门动漫"
             items={trendingAnime}
             onItemClick={handleItemClick}
           />

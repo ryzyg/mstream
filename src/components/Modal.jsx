@@ -59,7 +59,7 @@ const Modal = memo(({ item, onClose }) => {
         <button
           className="modal-close"
           onClick={onClose}
-          aria-label="Close dialog"
+          aria-label="关闭弹窗"
         >
           <CloseIcon size={20} />
         </button>
@@ -113,20 +113,20 @@ const Modal = memo(({ item, onClose }) => {
             )}
 
             <p className="modal-description">
-              {item.overview || "No overview available for this title."}
+              {item.overview || "暂无简介。"}
             </p>
 
             <div className="modal-extra-info">
               {item.cast && item.cast !== "N/A" && (
                 <div className="info-row">
-                  <strong>Cast:</strong>
+                  <strong>主演：</strong>
                   <span>{item.cast}</span>
                 </div>
               )}
               <div className="info-row">
-                <strong>Type:</strong>
+                <strong>类型：</strong>
                 <span style={{ textTransform: "uppercase" }}>
-                  {item.type || item.media_type || "Movie"}
+                  {(item.type || item.media_type) === "tv" ? "电视剧" : "电影"}
                 </span>
               </div>
             </div>
@@ -137,9 +137,7 @@ const Modal = memo(({ item, onClose }) => {
                 onClick={playButtonClick}
                 className="watch-btn primary"
               >
-                <PlayIcon size={18} />
-                Watch Now
-              </button>
+                <PlayIcon size={18} /> 立即观看 </button>
               <button
                 type="button"
                 onClick={() => toggleLibrary(item)}
@@ -156,14 +154,10 @@ const Modal = memo(({ item, onClose }) => {
               >
                 {inLib ? (
                   <>
-                    <BookmarkCheckIcon size={18} />
-                    In Library
-                  </>
+                    <BookmarkCheckIcon size={18} /> 已收藏 </>
                 ) : (
                   <>
-                    <BookmarkIcon size={18} />
-                    Add to Library
-                  </>
+                    <BookmarkIcon size={18} /> 加入收藏 </>
                 )}
               </button>
             </div>

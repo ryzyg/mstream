@@ -84,7 +84,7 @@ const Library = () => {
   const handleClearAll = () => {
     if (
       window.confirm(
-        "Are you sure you want to clear all saved titles from your library?",
+        "确定要清空收藏中的全部影视吗？",
       )
     ) {
       clearLibrary();
@@ -94,10 +94,9 @@ const Library = () => {
   return (
     <div className="library-page">
       <div className="page-header catalog-header">
-        <h1>My Library</h1>
+        <h1>我的收藏</h1>
         <p>
-          Your personal collection of saved movies, TV shows, and anime. Safely
-          preserved in your browser without requiring an account.
+          你收藏的电影、电视剧与动漫都在这里，无需账号，安全保存在浏览器中。
         </p>
 
         {/* Centered Tab Filter Pill */}
@@ -105,7 +104,7 @@ const Library = () => {
           <div
             className="library-tabs"
             role="tablist"
-            aria-label="Filter library titles"
+            aria-label="筛选收藏影视"
           >
             <button
               type="button"
@@ -113,9 +112,7 @@ const Library = () => {
               onClick={() => setActiveTab("all")}
               role="tab"
               aria-selected={activeTab === "all"}
-            >
-              All ({library.length})
-            </button>
+            > 全部（{library.length}） </button>
             <button
               type="button"
               className={`library-tab ${activeTab === "movie" ? "active" : ""}`}
@@ -123,9 +120,7 @@ const Library = () => {
               role="tab"
               aria-selected={activeTab === "movie"}
             >
-              <FilmIcon size={16} />
-              Movies ({moviesCount})
-            </button>
+              <FilmIcon size={16} /> 电影（{moviesCount}） </button>
             <button
               type="button"
               className={`library-tab ${activeTab === "tv" ? "active" : ""}`}
@@ -133,9 +128,7 @@ const Library = () => {
               role="tab"
               aria-selected={activeTab === "tv"}
             >
-              <TvIcon size={16} />
-              TV Shows ({tvCount})
-            </button>
+              <TvIcon size={16} /> 电视剧（{tvCount}） </button>
           </div>
         </div>
 
@@ -146,7 +139,7 @@ const Library = () => {
               <SearchIcon size={16} className="library-search-icon" />
               <input
                 type="text"
-                placeholder="Filter saved titles..."
+                placeholder="筛选收藏的影视…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="library-search-input"
@@ -156,7 +149,7 @@ const Library = () => {
                   type="button"
                   onClick={() => setSearchQuery("")}
                   className="library-search-clear"
-                  aria-label="Clear filter"
+                  aria-label="清除筛选"
                 >
                   <CloseIcon size={14} />
                 </button>
@@ -167,11 +160,9 @@ const Library = () => {
               type="button"
               className="library-clear-btn"
               onClick={handleClearAll}
-              title="Clear entire library"
+              title="清空全部收藏"
             >
-              <TrashIcon size={16} />
-              Clear All
-            </button>
+              <TrashIcon size={16} /> 清空全部 </button>
           </div>
         )}
       </div>
@@ -182,25 +173,22 @@ const Library = () => {
             <div className="empty-icon-wrap">
               <BookmarkIcon size={44} />
             </div>
-            <h2>Your Library is Empty</h2>
+            <h2>收藏还是空的</h2>
             <p>
-              Tap the bookmark icon on any movie, series, or hero banner to add
-              titles to your watchlist for instant access anytime.
+              点击任意电影、剧集或首页横幅上的书签图标，即可加入收藏，随时打开观看。
             </p>
             <Link to="/" className="btn btn-primary explore-btn">
-              Explore Trending Titles
+              去看看热门影视
             </Link>
           </div>
         ) : displayedItems.length === 0 ? (
           <div className="library-empty-search">
-            <p>No saved titles match "{searchQuery}"</p>
+            <p>没有与“{searchQuery}”匹配的收藏</p>
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               className="btn btn-secondary"
-            >
-              Clear Filter
-            </button>
+            > 清除筛选 </button>
           </div>
         ) : (
           <div className="grid-container">

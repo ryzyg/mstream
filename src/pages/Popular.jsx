@@ -21,7 +21,7 @@ const Popular = () => {
   const [filters, setFilters] = useState({
     include_adult: searchParams.get("include_adult") === "true" || false,
     include_video: searchParams.get("include_video") === "true" || false,
-    language: searchParams.get("language") || "en-US",
+    language: searchParams.get("language") || "zh-CN",
     page: parseInt(searchParams.get("page")) || 1,
     year: searchParams.get("year")
       ? parseInt(searchParams.get("year"))
@@ -118,7 +118,7 @@ const Popular = () => {
     setFilters({
       include_adult: false,
       include_video: false,
-      language: "en-US",
+      language: "zh-CN",
       page: 1,
     });
   };
@@ -126,8 +126,8 @@ const Popular = () => {
   return (
     <div className="movies-page">
       <div className="page-header">
-        <h1>Popular Movies</h1>
-        <p>Discover what audiences worldwide are streaming right now</p>
+        <h1>热门电影</h1>
+        <p>看看全球观众此刻都在看什么</p>
         <div className="clear-filters-container">
           <button
             type="button"
@@ -135,7 +135,7 @@ const Popular = () => {
             onClick={clearFilters}
           >
             <CloseIcon size={14} />
-            Clear All Filters
+            清除全部筛选
           </button>
         </div>
       </div>
@@ -143,7 +143,7 @@ const Popular = () => {
       <div className="filters-section">
         <div className="filter-row">
           <div className="filter-group">
-            <label htmlFor="popYearSelect">Release Year</label>
+            <label htmlFor="popYearSelect">上映年份</label>
             <select
               id="popYearSelect"
               value={filters.year || ""}
@@ -153,7 +153,7 @@ const Popular = () => {
                 })
               }
             >
-              <option value="">All Years</option>
+              <option value="">全部年份</option>
               {Array.from(
                 { length: new Date().getFullYear() - 1930 + 1 },
                 (_, i) => new Date().getFullYear() - i,
@@ -166,7 +166,7 @@ const Popular = () => {
           </div>
 
           <div className="filter-group">
-            <label htmlFor="popGenreSelect">Genre</label>
+            <label htmlFor="popGenreSelect">类型</label>
             <select
               id="popGenreSelect"
               value={filters.with_genres || ""}
@@ -176,7 +176,7 @@ const Popular = () => {
                 })
               }
             >
-              <option value="">All Genres</option>
+              <option value="">全部类型</option>
               {Array.from(movieGenres.entries()).map(([id, name]) => (
                 <option key={id} value={id}>
                   {name}
@@ -186,7 +186,7 @@ const Popular = () => {
           </div>
 
           <div className="filter-group">
-            <label htmlFor="popRatingSelect">Minimum Rating</label>
+            <label htmlFor="popRatingSelect">最低评分</label>
             <select
               id="popRatingSelect"
               value={filters["vote_average.gte"] || ""}
@@ -198,11 +198,11 @@ const Popular = () => {
                 })
               }
             >
-              <option value="">Any Rating</option>
-              <option value="8">8.0+ Exceptional</option>
-              <option value="7">7.0+ Great</option>
-              <option value="6">6.0+ Good</option>
-              <option value="5">5.0+ Average</option>
+              <option value="">不限评分</option>
+              <option value="8">8.0 分以上 · 佳作</option>
+              <option value="7">7.0 分以上 · 优秀</option>
+              <option value="6">6.0 分以上 · 良好</option>
+              <option value="5">5.0 分以上 · 一般</option>
             </select>
           </div>
         </div>
@@ -211,13 +211,13 @@ const Popular = () => {
       {loading ? (
         <div className="loading-screen" style={{ minHeight: "350px" }}>
           <div className="loading-spinner"></div>
-          <p>Loading popular titles...</p>
+          <p>正在加载热门影视…</p>
         </div>
       ) : (
         <>
           <div className="content-rows">
             <MovieRow
-              title={`Popular Movies (Page ${filters.page})`}
+              title={`热门电影（第 ${filters.page} 页）`}
               items={movies}
               onItemClick={handleItemClick}
             />
@@ -228,25 +228,20 @@ const Popular = () => {
               type="button"
               disabled={filters.page === 1}
               onClick={() => handlePageChange(filters.page - 1)}
-              aria-label="Previous page"
+              aria-label="上一页"
             >
-              <ChevronLeftIcon size={16} />
-              Previous
-            </button>
+              <ChevronLeftIcon size={16} /> 上一页 </button>
 
             <span>
-              Page <strong>{filters.page}</strong> of {totalPages}
+              第 <strong>{filters.page}</strong> 页，共 {totalPages} 页
             </span>
 
             <button
               type="button"
               disabled={filters.page === totalPages}
               onClick={() => handlePageChange(filters.page + 1)}
-              aria-label="Next page"
-            >
-              Next
-              <ChevronRightIcon size={16} />
-            </button>
+              aria-label="下一页"
+            > 下一页 <ChevronRightIcon size={16} /> </button>
           </div>
         </>
       )}
