@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   DOMESTIC_STATIONS,
   chooseAutoCandidate,
+  getSpeedTestCache,
   loadHls,
   prepareCandidates,
+  runStationSpeedTest,
   searchDomesticSource,
+  setSpeedTestCache,
+  speedTestCacheKey,
 } from "../services/domesticSource";
 import { addSearchHistory } from "../services/history";
 
@@ -42,6 +46,8 @@ const DomesticPlayer = ({
   type,
   initialEpisode = 1,
   initialStation,
+  // 站点未被用户/观看记录指定时为 true，进入国内源自动测速选站。
+  autoSelectStation = false,
   resumeEpisode,
   resumeTime = 0,
   onEpisodeChange,
@@ -54,11 +60,22 @@ const DomesticPlayer = ({
   const hlsRef = useRef(null);
   const recoveryCountRef = useRef(0);
 
-  const [stationKey, setStationKey] = useState(() =>
-    DOMESTIC_STATIONS.some((station) => station.key === initialStation)
+  // 本次会话测速缓存：同一部片换集/切模式回来不重测；手动选站优先。
+  const initialCache = title
+    ? getSpeedTestCache(speedTestCacheKey({ type, keyword: title, year }))
+    : null;
+  const willAutoTest = Boolean(autoSelectStation && title && !initialCache);
+  const [stationKey, setStationKey] = useState(() => {
+    if (
+      initialCache &&
+      DOMESTIC_STATIONS.some((station) => station.key === initialCache.stationKey)
+    ) {
+      return initialCache.stationKey;
+    }
+    return DOMESTIC_STATIONS.some((station) => station.key === initialStation)
       ? initialStation
-      : DOMESTIC_STATIONS[0].key,
-  );
+      : DOMESTIC_STATIONS[0].key;
+  });
   const [keyword, setKeyword] = useState(title || "");
   const [query, setQuery] = useState(title || "");
   const [searchNonce, setSearchNonce] = useState(0);
@@ -76,6 +93,27 @@ const DomesticPlayer = ({
   const [selectedQuality, setSelectedQuality] = useState(-1);
   const [actualHeight, setActualHeight] = useState(0);
   const [showQualityMenu, setShowQualityMenu] = useState(false);
+  // 自动测速选站状态：results 按站点 key 记录各站进度。
+  const [speedTest, setSpeedTest] = useState(() => {
+    if (initialCache && !initialCache.manual) {
+      const cachedName =
+        DOMESTIC_STATIONS.find(
+          (station) => station.key === initialCache.stationKey,
+        )?.name || "";
+      return {
+        status: "done",
+        results: {},
+        chosenKey: initialCache.stationKey,
+        message: cachedName ? `已选${cachedName}（最快）` : "",
+      };
+    }
+    return { status: "idle", results: {}, chosenKey: "", message: "" };
+  });
+  const manualStationRef = useRef(Boolean(initialCache?.manual));
+  const suppressSearchRef = useRef(willAutoTest);
+  const preloadedRef = useRef(null);
+  const testRunRef = useRef(0);
+  const testControllerRef = useRef(null);
 
   const onProgressRef = useRef(onProgress);
   onProgressRef.current = onProgress;
@@ -89,6 +127,26 @@ const DomesticPlayer = ({
   }, [title]);
 
   useEffect(() => {
+    // 自动测速进行中：由测速结果直接应用，不再单站搜索。
+    if (suppressSearchRef.current) return undefined;
+    // 测速已拿到选中站的搜索结果，直接复用，不重复发搜索。
+    const preloaded = preloadedRef.current;
+    if (
+      preloaded &&
+      preloaded.stationKey === stationKey &&
+      preloaded.query === query &&
+      preloaded.nonce === searchNonce
+    ) {
+      preloadedRef.current = null;
+      setCandidates(preloaded.candidates);
+      setSelected(preloaded.selected);
+      setShowCandidates(false);
+      setCurrentEpisodeIndex(preloaded.episodeIndex);
+      setError("");
+      setLoading(false);
+      return undefined;
+    }
+
     if (!query.trim()) {
       setLoading(false);
       setCandidates([]);
@@ -150,6 +208,160 @@ const DomesticPlayer = ({
   const currentEpisodeNumber = currentEpisode
     ? episodeNumberOf(currentEpisode, currentEpisodeIndex)
     : null;
+
+  const cancelSpeedTest = () => {
+    testRunRef.current += 1;
+    testControllerRef.current?.abort();
+    testControllerRef.current = null;
+    suppressSearchRef.current = false;
+    setSpeedTest((prev) =>
+      prev.status === "running"
+        ? { status: "idle", results: {}, chosenKey: "", message: "" }
+        : prev,
+    );
+  };
+
+  // 测速选定后直接应用该站的搜索结果（不重复搜索），并写入观看记录。
+  const applyAutoResult = (result, keywordForSearch, episodeNumber) => {
+    const candidate = result.candidate;
+    const index = findInitialEpisodeIndex(
+      candidate.episodes,
+      type,
+      episodeNumber,
+    );
+    preloadedRef.current = {
+      stationKey: result.key,
+      query: keywordForSearch,
+      nonce: searchNonce,
+      candidates: result.candidates || [candidate],
+      selected: candidate,
+      episodeIndex: index,
+    };
+    setCandidates(result.candidates || [candidate]);
+    setSelected(candidate);
+    setShowCandidates(false);
+    setCurrentEpisodeIndex(index);
+    setError("");
+    setPlayerError("");
+    setLoading(false);
+    lastProgressRef.current = null;
+    setStationKey(result.key);
+    onStationChange?.(result.key, "auto");
+    // 带上新站点，避免 Watch 用旧站点闭包覆盖刚写入的观看记录。
+    onEpisodeChange?.(
+      episodeNumberOf(candidate.episodes[index], index),
+      result.key,
+    );
+  };
+
+  // fallback: "search" 测速失败后回默认 360 手动流程；
+  // "keep"（手动点自动选站重测）失败时继续用当前站，不打断播放。
+  const startSpeedTest = async (keywordToTest, { fallback = "search" } = {}) => {
+    const runId = testRunRef.current + 1;
+    testRunRef.current = runId;
+    testControllerRef.current?.abort();
+    const controller = new AbortController();
+    testControllerRef.current = controller;
+    suppressSearchRef.current = true;
+    const episodeNumber = currentEpisodeNumber || initialEpisode || 1;
+    const keepCurrent = fallback === "keep" && Boolean(selected);
+
+    setSpeedTest({
+      status: "running",
+      results: {},
+      chosenKey: "",
+      message: "正在测速选站…",
+    });
+    setError("");
+    if (!keepCurrent) {
+      setLoading(true);
+      setPlayerError("");
+      setCandidates([]);
+      setSelected(null);
+      setShowCandidates(false);
+      setCurrentEpisodeIndex(0);
+    }
+
+    const failFallback = (resultsMap) => {
+      suppressSearchRef.current = false;
+      setSpeedTest({
+        status: "failed",
+        results: resultsMap,
+        chosenKey: "",
+        message: keepCurrent
+          ? "自动测速未找到可用站，继续使用当前站点。"
+          : "自动测速未找到可用站，已切换到手动选择。",
+      });
+      if (keepCurrent) return;
+      // 回到现有手动流程：默认 360 搜索 + 候选列表/手动搜片名。
+      if (stationKey !== DOMESTIC_STATIONS[0].key) {
+        setStationKey(DOMESTIC_STATIONS[0].key);
+        onStationChange?.(DOMESTIC_STATIONS[0].key, "auto");
+      } else {
+        setSearchNonce((value) => value + 1);
+      }
+    };
+
+    try {
+      const { chosen, results } = await runStationSpeedTest({
+        keyword: keywordToTest,
+        year,
+        type,
+        episodeNumber,
+        signal: controller.signal,
+        onUpdate: (result) => {
+          if (testRunRef.current !== runId) return;
+          setSpeedTest((prev) =>
+            prev.status === "running"
+              ? { ...prev, results: { ...prev.results, [result.key]: result } }
+              : prev,
+          );
+        },
+      });
+      if (testRunRef.current !== runId) return;
+      const resultsMap = Object.fromEntries(
+        results.map((result) => [result.key, result]),
+      );
+      if (!chosen) {
+        failFallback(resultsMap);
+        return;
+      }
+      suppressSearchRef.current = false;
+      manualStationRef.current = false;
+      setSpeedTestCache(
+        speedTestCacheKey({ type, keyword: keywordToTest, year }),
+        { stationKey: chosen.key, manual: false },
+      );
+      setSpeedTest({
+        status: "done",
+        results: resultsMap,
+        chosenKey: chosen.key,
+        message: `已选${chosen.name}（最快，播放测速 ${Math.round(chosen.playMs)}ms）`,
+      });
+      applyAutoResult(chosen, keywordToTest, episodeNumber);
+    } catch {
+      if (testRunRef.current !== runId) return;
+      failFallback({});
+    }
+  };
+
+  // 首次进入国内源且站点未指定：自动测速选站。
+  // 不加 started 守卫：StrictMode 开发环境重挂载时卸载清理会取消测速，
+  // 重挂载后需要能重新开始；生产环境只跑一次，重复触发也会互相 abort。
+  useEffect(() => {
+    if (!willAutoTest) return;
+    startSpeedTest(title, { fallback: "search" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 卸载时取消测速，避免回来后旧结果覆盖。
+  useEffect(
+    () => () => {
+      testRunRef.current += 1;
+      testControllerRef.current?.abort();
+    },
+    [],
+  );
 
   const saveProgress = (progress, duration) => {
     if (!onProgressRef.current || !currentEpisode) return;
@@ -356,14 +568,40 @@ const DomesticPlayer = ({
     if (!nextQuery) return;
     // 手动搜的片名也记入搜索记录（自动匹配的片名不记）。
     addSearchHistory(nextQuery);
-    if (nextQuery === query) {
-      setSearchNonce((value) => value + 1);
-    } else {
-      setQuery(nextQuery);
+    // 手动选过站：本次观看手动优先，只在当前站搜索。
+    if (manualStationRef.current) {
+      cancelSpeedTest();
+      if (nextQuery === query) {
+        setSearchNonce((value) => value + 1);
+      } else {
+        setQuery(nextQuery);
+      }
+      return;
     }
+    // 换片：有会话缓存直接用缓存站，否则重新测速选站。
+    const cache = getSpeedTestCache(
+      speedTestCacheKey({ type, keyword: nextQuery, year }),
+    );
+    if (cache) {
+      cancelSpeedTest();
+      manualStationRef.current = Boolean(cache.manual);
+      if (cache.stationKey !== stationKey) {
+        setStationKey(cache.stationKey);
+        onStationChange?.(cache.stationKey, cache.manual ? "manual" : "auto");
+      }
+      if (nextQuery === query) {
+        setSearchNonce((value) => value + 1);
+      } else {
+        setQuery(nextQuery);
+      }
+      return;
+    }
+    startSpeedTest(nextQuery, { fallback: "search" });
+    if (nextQuery !== query) setQuery(nextQuery);
   };
 
   const handleSelectCandidate = (item) => {
+    cancelSpeedTest();
     setSelected(item);
     setShowCandidates(false);
     const index = findInitialEpisodeIndex(item.episodes, type, initialEpisode);
@@ -373,6 +611,8 @@ const DomesticPlayer = ({
   };
 
   const handleSelectEpisode = (episode, index) => {
+    // 测速中手动选集：取消测速，不打断用户当前选择。
+    cancelSpeedTest();
     setCurrentEpisodeIndex(index);
     lastProgressRef.current = null;
     lastSaveAtRef.current = 0;
@@ -380,8 +620,16 @@ const DomesticPlayer = ({
   };
 
   const handleStationChange = (key) => {
+    // 手动选站优先：取消正在进行的测速，本次观看不再自动改站。
+    cancelSpeedTest();
+    manualStationRef.current = true;
+    preloadedRef.current = null;
+    setSpeedTestCache(speedTestCacheKey({ type, keyword: query, year }), {
+      stationKey: key,
+      manual: true,
+    });
     setStationKey(key);
-    onStationChange?.(key);
+    onStationChange?.(key, "manual");
   };
 
   // 选档：-1 恢复自动 ABR，否则锁定该 level。
@@ -444,9 +692,11 @@ const DomesticPlayer = ({
         />
         {(loading || playerLoading || !selected || playerError) && (
           <div className="domestic-player-status">
-            {loading
-              ? `正在${stationName}搜索《${query}》…`
-              : playerError
+            {speedTest.status === "running" && !selected
+              ? "正在测速选站…"
+              : loading
+                ? `正在${stationName}搜索《${query}》…`
+                : playerError
                 ? playerError
                 : !selected
                   ? candidates.length > 0
@@ -569,13 +819,68 @@ const DomesticPlayer = ({
             <button type="submit">搜索</button>
           </form>
 
-          <button
-            type="button"
-            className="domestic-retry-btn"
-            onClick={() => setSearchNonce((value) => value + 1)}
-          >
-            重新搜索
-          </button>
+          <div className="domestic-station-actions">
+            <button
+              type="button"
+              className="domestic-auto-btn"
+              disabled={speedTest.status === "running"}
+              onClick={() => startSpeedTest(query, { fallback: "keep" })}
+            >
+              {speedTest.status === "running" ? "测速中…" : "自动选站"}
+            </button>
+            <button
+              type="button"
+              className="domestic-retry-btn"
+              onClick={() => {
+                cancelSpeedTest();
+                setSearchNonce((value) => value + 1);
+              }}
+            >
+              重新搜索
+            </button>
+          </div>
+
+          {speedTest.status !== "idle" && (
+            <div className="domestic-speedtest" aria-live="polite">
+              <div className="domestic-speedtest-title">
+                {speedTest.status === "running"
+                  ? "正在测速选站…"
+                  : speedTest.message}
+              </div>
+              {Object.keys(speedTest.results).length > 0 && (
+                <div className="domestic-speedtest-list">
+                  {DOMESTIC_STATIONS.map((station) => {
+                    const result = speedTest.results[station.key];
+                    let stateText = "等待";
+                    let stateClass = "waiting";
+                    if (result?.state === "searching") stateText = "搜索中";
+                    else if (result?.state === "probing") stateText = "测速中";
+                    else if (result?.state === "ok") {
+                      stateText = `✓ ${Math.round(result.playMs)}ms`;
+                      stateClass = "ok";
+                    } else if (result?.state === "fail") {
+                      stateText = result.reason?.includes("精确")
+                        ? "✗ 无匹配"
+                        : result.reason?.includes("超时")
+                          ? "✗ 超时"
+                          : "✗ 不可用";
+                      stateClass = "fail";
+                    }
+                    return (
+                      <span
+                        key={station.key}
+                        className={`domestic-speedtest-chip ${stateClass} ${
+                          speedTest.chosenKey === station.key ? "chosen" : ""
+                        }`}
+                      >
+                        {station.name} {stateText}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

@@ -1820,6 +1820,86 @@ footer-partner-desc {
   border-color: var(--border-default);
 }
 
+/* 自动测速选站 */
+.domestic-station-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.domestic-station-actions .domestic-retry-btn {
+  width: auto;
+  flex: 1;
+  margin-top: 0;
+}
+
+.domestic-auto-btn {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--brand-hover);
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.domestic-auto-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.domestic-speedtest {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.domestic-speedtest-title {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.domestic-speedtest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.domestic-speedtest-chip {
+  padding: 3px 9px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.domestic-speedtest-chip.ok {
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.domestic-speedtest-chip.fail {
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+.domestic-speedtest-chip.chosen {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #ffffff;
+  font-weight: 700;
+  opacity: 1;
+}
+
 .domestic-match-info {
   margin-top: 12px;
   color: var(--text-secondary);

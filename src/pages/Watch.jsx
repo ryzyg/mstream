@@ -64,6 +64,10 @@ const Watch = () => {
     : isValidStation(storedEntry?.station)
       ? storedEntry.station
       : DOMESTIC_STATIONS[0].key;
+  // 站点已被链接参数或观看记录指定时优先恢复，不强制测速；
+  // 未指定时进入国内源自动测速选最快的站。
+  const stationSpecified =
+    isValidStation(paramStation) || isValidStation(storedEntry?.station);
 
 
   const servers = [
@@ -226,7 +230,7 @@ const Watch = () => {
     });
   };
 
-  const handleDomesticEpisodeChange = (episodeNumber) => {
+  const handleDomesticEpisodeChange = (episodeNumber, stationKey) => {
     if (type === "tv" && episodeNumber > 0) {
       setCurrentEpisode(episodeNumber);
     }
@@ -235,7 +239,8 @@ const Watch = () => {
       (type === "movie" || latestEntry?.episode === episodeNumber);
     recordWatch({
       mode: "domestic",
-      station: domesticStation,
+      // 自动选站时 domesticStation 状态还没更新，用回调带过来的新站点。
+      station: stationKey || domesticStation,
       episode: type === "tv" ? episodeNumber : null,
       ...(sameEpisode ? {} : { progress: 0, duration: 0 }),
     });
@@ -528,6 +533,7 @@ const Watch = () => {
               type={type}
               initialEpisode={currentEpisode}
               initialStation={domesticStation}
+              autoSelectStation={!stationSpecified}
               resumeEpisode={currentEpisode}
               resumeTime={resumeTime}
               onEpisodeChange={handleDomesticEpisodeChange}
