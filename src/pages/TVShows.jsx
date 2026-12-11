@@ -9,12 +9,42 @@ import {
   ChevronRightIcon,
 } from "../components/Icons";
 
+const CATEGORIES = [
+  { key: "all", label: "全部", params: {} },
+  {
+    key: "cn",
+    label: "国产剧",
+    params: { with_original_language: "zh", with_origin_country: "CN" },
+  },
+  {
+    key: "us",
+    label: "美剧",
+    params: { with_original_language: "en", with_origin_country: "US" },
+  },
+  {
+    key: "jp",
+    label: "日剧",
+    params: { with_original_language: "ja", with_origin_country: "JP" },
+  },
+  {
+    key: "kr",
+    label: "韩剧",
+    params: { with_original_language: "ko", with_origin_country: "KR" },
+  },
+  { key: "anime", label: "动漫", params: {}, genreId: "16" },
+];
+
 const TVShows = () => {
   const [tvShows, setTvShows] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [category, setCategory] = useState(() =>
+    CATEGORIES.some((item) => item.key === searchParams.get("category"))
+      ? searchParams.get("category")
+      : "all",
+  );
 
   const totalPages = 300;
 
@@ -36,7 +66,7 @@ const TVShows = () => {
 
   useEffect(() => {
     fetchTVShows();
-  }, [filters]);
+  }, [filters, category]);
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -47,13 +77,30 @@ const TVShows = () => {
       }
     });
 
+    if (category !== "all") {
+      params.set("category", category);
+    }
+
     setSearchParams(params);
-  }, [filters, setSearchParams]);
+  }, [filters, category, setSearchParams]);
 
   const fetchTVShows = async () => {
     try {
       setLoading(true);
-      const results = await fetchDiscoverTV(filters);
+      const activeCategory =
+        CATEGORIES.find((item) => item.key === category) || CATEGORIES[0];
+      const requestParams = { ...filters, ...activeCategory.params };
+
+      if (activeCategory.genreId) {
+        const genreIds = new Set(
+          [activeCategory.genreId, filters.with_genres]
+            .filter(Boolean)
+            .flatMap((value) => String(value).split(",")),
+        );
+        requestParams.with_genres = [...genreIds].join(",");
+      }
+
+      const results = await fetchDiscoverTV(requestParams);
       setTvShows(results);
     } catch (error) {
       console.error("Failed to fetch TV shows:", error);
@@ -93,7 +140,13 @@ const TVShows = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleCategoryChange = (key) => {
+    setCategory(key);
+    setFilters((prev) => ({ ...prev, page: 1 }));
+  };
+
   const clearFilters = () => {
+    setCategory("all");
     setFilters({
       sort_by: "popularity.desc",
       include_adult: false,
@@ -120,6 +173,21 @@ const TVShows = () => {
             清除全部筛选
           </button>
         </div>
+      </div>
+
+      <div className="category-tabs" role="tablist" aria-label="电视剧分类">
+        {CATEGORIES.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={category === item.key}
+            className={`category-tab ${category === item.key ? "active" : ""}`}
+            onClick={() => handleCategoryChange(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
       <div className="filters-section">
@@ -217,7 +285,7 @@ const TVShows = () => {
         <>
           <div className="content-rows">
             <MovieRow
-              title={`电视剧（第 ${filters.page} 页）`}
+              title={`${CATEGORIES.find((item) => item.key === category)?.label || "电视剧"}（第 ${filters.page} 页）`}
               items={tvShows}
               onItemClick={handleItemClick}
             />

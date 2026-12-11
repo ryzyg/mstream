@@ -9,12 +9,40 @@ import {
   ChevronRightIcon,
 } from "../components/Icons";
 
+const CATEGORIES = [
+  { key: "all", label: "全部", params: {} },
+  {
+    key: "zh",
+    label: "华语电影",
+    params: {
+      with_original_language: "zh",
+      with_origin_country: "CN|HK|TW",
+    },
+  },
+  {
+    key: "western",
+    label: "欧美电影",
+    params: { with_original_language: "en" },
+  },
+  {
+    key: "jpkr",
+    label: "日韩电影",
+    params: { with_original_language: "ja|ko" },
+  },
+  { key: "anime", label: "动漫电影", params: {}, genreId: "16" },
+];
+
 const Movies = () => {
   const [movies, setMovies] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [category, setCategory] = useState(() =>
+    CATEGORIES.some((item) => item.key === searchParams.get("category"))
+      ? searchParams.get("category")
+      : "all",
+  );
 
   const totalPages = 300;
 
@@ -37,7 +65,7 @@ const Movies = () => {
 
   useEffect(() => {
     fetchMovies();
-  }, [filters]);
+  }, [filters, category]);
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -48,13 +76,30 @@ const Movies = () => {
       }
     });
 
+    if (category !== "all") {
+      params.set("category", category);
+    }
+
     setSearchParams(params);
-  }, [filters, setSearchParams]);
+  }, [filters, category, setSearchParams]);
 
   const fetchMovies = async () => {
     try {
       setLoading(true);
-      const results = await fetchDiscoverMovies(filters);
+      const activeCategory =
+        CATEGORIES.find((item) => item.key === category) || CATEGORIES[0];
+      const requestParams = { ...filters, ...activeCategory.params };
+
+      if (activeCategory.genreId) {
+        const genreIds = new Set(
+          [activeCategory.genreId, filters.with_genres]
+            .filter(Boolean)
+            .flatMap((value) => String(value).split(",")),
+        );
+        requestParams.with_genres = [...genreIds].join(",");
+      }
+
+      const results = await fetchDiscoverMovies(requestParams);
       setMovies(results);
     } catch (error) {
       console.error("Failed to fetch movies:", error);
@@ -94,7 +139,13 @@ const Movies = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleCategoryChange = (key) => {
+    setCategory(key);
+    setFilters((prev) => ({ ...prev, page: 1 }));
+  };
+
   const clearFilters = () => {
+    setCategory("all");
     setFilters({
       sort_by: "popularity.desc",
       include_adult: false,
@@ -121,6 +172,21 @@ const Movies = () => {
             清除全部筛选
           </button>
         </div>
+      </div>
+
+      <div className="category-tabs" role="tablist" aria-label="电影分类">
+        {CATEGORIES.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={category === item.key}
+            className={`category-tab ${category === item.key ? "active" : ""}`}
+            onClick={() => handleCategoryChange(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
       <div className="filters-section">
@@ -219,7 +285,7 @@ const Movies = () => {
         <>
           <div className="content-rows">
             <MovieRow
-              title={`电影（第 ${filters.page} 页）`}
+              title={`${CATEGORIES.find((item) => item.key === category)?.label || "电影"}（第 ${filters.page} 页）`}
               items={movies}
               onItemClick={handleItemClick}
             />

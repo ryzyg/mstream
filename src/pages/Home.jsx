@@ -11,6 +11,7 @@ const Home = () => {
   const [trendingTV, setTrendingTV] = useState([]);
   const [trendingAnime, setTrendingAnime] = useState([]);
   const [nowPlayingMovies, setNowPlayingMovies] = useState([]);
+  const [chineseTV, setChineseTV] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -37,6 +38,30 @@ const Home = () => {
       updateTrendingData();
     }
   }, [timeWindow]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchChineseTV = async () => {
+      try {
+        const response = await fetch(
+          "/api/discover/tv?language=zh-CN&with_original_language=zh&with_origin_country=CN&sort_by=popularity.desc&page=1",
+        );
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!cancelled && Array.isArray(data.results)) {
+          setChineseTV(data.results);
+        }
+      } catch (error) {
+        console.error("Failed to fetch Chinese TV shows:", error);
+      }
+    };
+
+    fetchChineseTV();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const initializeData = async () => {
     try {
@@ -164,6 +189,14 @@ const Home = () => {
       </div>
 
       <div className="content-rows">
+        {chineseTV.length > 0 && (
+          <MovieRow
+            title="国产剧"
+            items={chineseTV}
+            onItemClick={handleItemClick}
+          />
+        )}
+
         {/* Side-by-side trending movies and TV shows */}
         <div className="trending-side-by-side">
           {trendingMovies.length > 0 && (
