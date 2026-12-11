@@ -2,6 +2,9 @@ export const DOMESTIC_STATIONS = [
 { key: "360", name: "360资源"},
 { key: "ruyi", name: "如意资源"},
 { key: "modu", name: "魔都资源"},
+{ key: "jingyu", name: "鲸鱼资源"},
+{ key: "ikun", name: "iKun资源"},
+{ key: "hongniu", name: "红牛资源"},
 { key: "liangzi", name: "量子资源"},
 ];
 

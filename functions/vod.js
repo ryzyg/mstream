@@ -2,6 +2,9 @@ const STATIONS = {
   360: "https://360zy.com/api.php/provide/vod",
   ruyi: "https://cj.rycjapi.com/api.php/provide/vod",
   modu: "https://www.mdzyapi.com/api.php/provide/vod",
+  jingyu: "https://jyzyapi.com/provide/vod",
+  ikun: "https://ikunzyapi.com/api.php/provide/vod",
+  hongniu: "https://www.hongniuzy2.com/api.php/provide/vod",
   liangzi: "https://cj.lziapi.com/api.php/provide/vod",
 };
 
@@ -90,7 +93,7 @@ export async function onRequest(context) {
     const firstPage = await fetchStationPage(apiUrl, keyword, 1);
     const pageCount = Math.min(
       Math.max(Number(firstPage.pagecount) || 1, 1),
-      3,
+      4,
     );
 
     const restPages =
@@ -123,9 +126,9 @@ export async function onRequest(context) {
         if (seen.has(key)) continue;
         seen.add(key);
         list.push(pickFields(item));
-        if (list.length >= 60) break;
+        if (list.length >= 80) break;
       }
-      if (list.length >= 60) break;
+      if (list.length >= 80) break;
     }
 
     return jsonResponse(
