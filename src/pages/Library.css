@@ -21,13 +21,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(18, 18, 28, 0.85);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--border-default);
   padding: 4px;
   border-radius: var(--radius-full);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.10);
 }
 
 .library-tab {
@@ -121,7 +121,7 @@
   gap: 6px;
   background: rgba(239, 68, 68, 0.12);
   border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #f87171;
+  color: #dc2626;
   padding: 8px 14px;
   border-radius: var(--radius-full);
   font-size: 0.84rem;
@@ -132,7 +132,7 @@
 }
 
 .library-clear-btn:hover {
-  background: rgba(239, 68, 68, 0.25);
+  background: #dc2626;
   border-color: #ef4444;
   color: #ffffff;
 }
@@ -174,7 +174,7 @@
 .library-empty-state h2 {
   font-size: 1.6rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-primary);
   margin-bottom: 12px;
 }
 

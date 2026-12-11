@@ -429,7 +429,7 @@ const Watch = () => {
                       background: isSandboxEnabled
                         ? "rgba(34, 197, 94, 0.12)"
                         : "rgba(239, 68, 68, 0.12)",
-                      color: isSandboxEnabled ? "#4ade80" : "#f87171",
+                      color: isSandboxEnabled ? "#15803d" : "#dc2626",
                       transition: "all var(--transition-fast, 0.2s ease)",
                     }}
                     title="沙盒可拦截弹窗与跳转；部分线路需要关闭沙盒才能播放。"
@@ -568,7 +568,7 @@ const Watch = () => {
                         objectFit: "cover",
                         borderRadius: "var(--radius-sm)",
                         flexShrink: 0,
-                        boxShadow: "0 2px 8px rgba(0,0,0,0.5)",
+                        boxShadow: "0 2px 8px rgba(15,23,42,0.25)",
                       }}
                       loading="lazy"
                     />

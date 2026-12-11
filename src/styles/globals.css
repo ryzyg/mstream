@@ -1,51 +1,51 @@
 /* ==========================================================================
    MSTREAM DESIGN SYSTEM - GLOBAL STYLES & TOKENS
-   Cinema OLED Dark Theme
+   Clean Light Theme
    ========================================================================== */
 
 :root {
   /* Brand Colors */
   --brand-primary: #e50914;
-  --brand-hover: #ff2a4b;
+  --brand-hover: #d90429;
   --brand-dark: #b2070f;
-  --brand-glow: rgba(229, 9, 20, 0.35);
+  --brand-glow: rgba(229, 9, 20, 0.25);
   --brand-gradient: linear-gradient(135deg, #e50914 0%, #ff2a4b 100%);
   --brand-gradient-dark: linear-gradient(135deg, #b2070f 0%, #e50914 100%);
 
-  /* Background Palette (OLED Cinematic) */
-  --bg-base: #07070a;
-  --bg-surface: #0e0e15;
-  --bg-surface-elevated: #161622;
-  --bg-card: #11111a;
-  --bg-card-hover: #181826;
-  --bg-glass: rgba(14, 14, 22, 0.78);
-  --bg-glass-heavy: rgba(8, 8, 12, 0.92);
+  /* Background Palette (Light) */
+  --bg-base: #f6f7f9;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #eef0f4;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f9fafb;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --bg-glass-heavy: rgba(255, 255, 255, 0.94);
 
   /* Foreground & Typography */
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --text-inverse: #07070a;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-muted: #8b95a7;
+  --text-inverse: #ffffff;
 
   /* Accent & Status Colors */
-  --accent-gold: #f59e0b;
+  --accent-gold: #d97706;
   --accent-gold-glow: rgba(245, 158, 11, 0.3);
-  --accent-emerald: #10b981;
-  --accent-blue: #38bdf8;
-  --status-destructive: #ef4444;
+  --accent-emerald: #059669;
+  --accent-blue: #0284c7;
+  --status-destructive: #dc2626;
 
   /* Borders & Dividers */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-default: rgba(255, 255, 255, 0.12);
-  --border-hover: rgba(255, 255, 255, 0.22);
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-default: rgba(15, 23, 42, 0.12);
+  --border-hover: rgba(15, 23, 42, 0.22);
   --border-brand: rgba(229, 9, 20, 0.45);
 
   /* Shadow & Elevation Hierarchy */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
-  --shadow-xl: 0 24px 64px rgba(0, 0, 0, 0.85);
-  --shadow-brand: 0 10px 30px rgba(229, 9, 20, 0.35);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.10);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+  --shadow-xl: 0 20px 48px rgba(15, 23, 42, 0.18);
+  --shadow-brand: 0 8px 24px rgba(229, 9, 20, 0.25);
 
   /* Radii */
   --radius-sm: 6px;
@@ -72,8 +72,8 @@
   --netflix-card-shadow: var(--shadow-md);
   --netflix-gradient: linear-gradient(
     180deg,
-    rgba(7, 7, 10, 0.2) 0%,
-    rgba(7, 7, 10, 1) 100%
+    rgba(246, 247, 249, 0) 0%,
+    rgba(246, 247, 249, 1) 100%
   );
   --netflix-banner-overlay: linear-gradient(
     90deg,
@@ -92,7 +92,7 @@
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark;
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -156,13 +156,13 @@ main {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.22);
   border-radius: var(--radius-full);
   border: 2px solid var(--bg-base);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(15, 23, 42, 0.38);
 }
 
 /* Common Interactive Button Styles */
@@ -202,16 +202,16 @@ main {
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.88);
   color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(15, 23, 42, 0.14);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.24);
   transform: translateY(-2px);
 }
 
@@ -223,7 +223,7 @@ main {
 
 .btn-ghost:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.06);
 }
 
 /* Loading Screen & Spinner */
@@ -240,7 +240,7 @@ main {
 .loading-spinner {
   width: 44px;
   height: 44px;
-  border: 3px solid rgba(255, 255, 255, 0.1);
+  border: 3px solid rgba(15, 23, 42, 0.12);
   border-top-color: var(--brand-primary);
   border-radius: 50%;
   animation: spin 0.85s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;

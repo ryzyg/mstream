@@ -145,11 +145,11 @@ const Modal = memo(({ item, onClose }) => {
                 style={{
                   background: inLib
                     ? "var(--brand-primary)"
-                    : "rgba(255, 255, 255, 0.08)",
+                    : "rgba(15, 23, 42, 0.06)",
                   border: inLib
                     ? "1px solid var(--brand-hover)"
                     : "1px solid var(--border-default)",
-                  color: "#ffffff",
+                  color: inLib ? "#ffffff" : "var(--text-primary)",
                 }}
               >
                 {inLib ? (
