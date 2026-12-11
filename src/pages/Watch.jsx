@@ -1,8 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTMDB } from "../hooks/useTMDB";
 import { useLibrary } from "../context/LibraryContext";
 import DomesticPlayer from "../components/DomesticPlayer";
+import { DOMESTIC_STATIONS } from "../services/domesticSource";
+import { getWatchEntry, upsertWatchHistory } from "../services/history";
 import {
   ArrowLeftIcon,
   StarIcon,
@@ -24,6 +26,45 @@ const Watch = () => {
   const type = searchParams.get("type");
   const id = searchParams.get("id");
   const { isInLibrary, toggleLibrary } = useLibrary();
+
+  // 恢复位置：URL 参数优先，其次观看记录，最后默认第 1 季第 1 集 / 国外线路。
+  const storedEntryRef = useRef({ key: "", entry: null });
+  const watchKey = `${type || ""}-${id || ""}`;
+  if (storedEntryRef.current.key !== watchKey) {
+    storedEntryRef.current = {
+      key: watchKey,
+      entry: type && id ? getWatchEntry(type, id) : null,
+    };
+  }
+  const storedEntry = storedEntryRef.current.entry;
+
+  const paramSeason = parseInt(searchParams.get("season"), 10);
+  const paramEpisode = parseInt(searchParams.get("episode"), 10);
+  const paramMode = searchParams.get("mode");
+  const paramStation = searchParams.get("station");
+  const isValidStation = (key) =>
+    DOMESTIC_STATIONS.some((station) => station.key === key);
+
+  const initialSeason =
+    paramSeason > 0 ? paramSeason : storedEntry?.season || 1;
+  const initialEpisode =
+    paramEpisode > 0
+      ? paramEpisode
+      : paramSeason > 0
+        ? 1
+        : storedEntry?.episode || 1;
+  const initialMode =
+    paramMode === "domestic" || paramMode === "foreign"
+      ? paramMode
+      : storedEntry?.mode === "domestic"
+        ? "domestic"
+        : "foreign";
+  const initialStation = isValidStation(paramStation)
+    ? paramStation
+    : isValidStation(storedEntry?.station)
+      ? storedEntry.station
+      : DOMESTIC_STATIONS[0].key;
+
 
   const servers = [
     {
@@ -118,14 +159,23 @@ const Watch = () => {
     return servers[0].defaultSandbox;
   });
 
-  const [currentSeason, setCurrentSeason] = useState(1);
-  const [currentEpisode, setCurrentEpisode] = useState(1);
+  const [currentSeason, setCurrentSeason] = useState(initialSeason);
+  const [currentEpisode, setCurrentEpisode] = useState(initialEpisode);
+  const [domesticStation, setDomesticStation] = useState(initialStation);
   const [seasons, setSeasons] = useState([]);
   const [episodes, setEpisodes] = useState([]);
   const [contentInfo, setContentInfo] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [playMode, setPlayMode] = useState("foreign");
+  const [playMode, setPlayMode] = useState(initialMode);
+
+  // 国内源断点续播：读最新记录，仅当集数与当前集一致时才传进度。
+  const latestEntry = type && id ? getWatchEntry(type, id) : null;
+  const resumeTime =
+    latestEntry?.mode === "domestic" &&
+    (type === "movie" || latestEntry?.episode === currentEpisode)
+      ? latestEntry?.progress || 0
+      : 0;
 
   const { fetchMovieRecommendations, fetchTVRecommendations } = useTMDB();
 
@@ -138,6 +188,107 @@ const Watch = () => {
       console.warn("Failed to save server preference to localStorage:", err);
     }
   };
+
+  // 观看记录写入（合并更新，容错在 history 服务里）。
+  const recordWatch = (patch) => {
+    if (!type || !id) return;
+    upsertWatchHistory({
+      type,
+      id,
+      ...(contentInfo
+        ? {
+            title: contentInfo.title || contentInfo.name || "",
+            posterPath: contentInfo.poster_path || null,
+          }
+        : {}),
+      season: type === "tv" ? currentSeason : null,
+      episode: type === "tv" ? currentEpisode : null,
+      mode: playMode,
+      station: playMode === "domestic" ? domesticStation : null,
+      ...patch,
+    });
+  };
+
+  const handleModeChange = (mode) => {
+    setPlayMode(mode);
+    recordWatch({
+      mode,
+      station: mode === "domestic" ? domesticStation : null,
+    });
+  };
+
+  const handleEpisodeSelect = (episodeNumber) => {
+    setCurrentEpisode(episodeNumber);
+    const sameEpisode = latestEntry?.episode === episodeNumber;
+    recordWatch({
+      episode: episodeNumber,
+      ...(sameEpisode ? {} : { progress: 0, duration: 0 }),
+    });
+  };
+
+  const handleDomesticEpisodeChange = (episodeNumber) => {
+    if (type === "tv" && episodeNumber > 0) {
+      setCurrentEpisode(episodeNumber);
+    }
+    const sameEpisode =
+      latestEntry?.mode === "domestic" &&
+      (type === "movie" || latestEntry?.episode === episodeNumber);
+    recordWatch({
+      mode: "domestic",
+      station: domesticStation,
+      episode: type === "tv" ? episodeNumber : null,
+      ...(sameEpisode ? {} : { progress: 0, duration: 0 }),
+    });
+  };
+
+  const handleDomesticStationChange = (stationKey) => {
+    setDomesticStation(stationKey);
+    recordWatch({ mode: "domestic", station: stationKey });
+  };
+
+  const handleDomesticProgress = ({ episode, station, progress, duration }) => {
+    recordWatch({
+      mode: "domestic",
+      station: station || domesticStation,
+      episode: type === "tv" ? episode : null,
+      progress,
+      duration,
+    });
+  };
+
+  // 拿到片名后写入观看记录；恢复位置与旧记录不一致时清掉旧进度。
+  const recordedRef = useRef("");
+  useEffect(() => {
+    if (!type || !id || !contentInfo || recordedRef.current === watchKey) {
+      return;
+    }
+    recordedRef.current = watchKey;
+    const positionChanged =
+      storedEntry &&
+      (storedEntry.season !== (type === "tv" ? initialSeason : null) ||
+        storedEntry.episode !== (type === "tv" ? initialEpisode : null) ||
+        storedEntry.mode !== initialMode);
+    upsertWatchHistory({
+      type,
+      id,
+      title: contentInfo.title || contentInfo.name || "",
+      posterPath: contentInfo.poster_path || null,
+      season: type === "tv" ? initialSeason : null,
+      episode: type === "tv" ? initialEpisode : null,
+      mode: initialMode,
+      station: initialMode === "domestic" ? initialStation : null,
+      ...(positionChanged ? { progress: 0, duration: 0 } : {}),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [type, id, contentInfo]);
+
+  useEffect(() => {
+    setCurrentSeason(initialSeason);
+    setCurrentEpisode(initialEpisode);
+    setPlayMode(initialMode);
+    setDomesticStation(initialStation);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [type, id]);
 
   useEffect(() => {
     if (type && id) {
@@ -190,20 +341,35 @@ const Watch = () => {
       setSeasons(validSeasons);
 
       if (validSeasons.length > 0) {
-        setCurrentSeason(validSeasons[0].season_number);
-        await fetchEpisodes(validSeasons[0].season_number);
+        const seasonToUse = validSeasons.some(
+          (season) => season.season_number === initialSeason,
+        )
+          ? initialSeason
+          : validSeasons[0].season_number;
+        setCurrentSeason(seasonToUse);
+        await fetchEpisodes(
+          seasonToUse,
+          seasonToUse === initialSeason ? initialEpisode : 1,
+        );
       }
     } catch (error) {
       console.error("Failed to fetch seasons:", error);
     }
   };
 
-  const fetchEpisodes = async (seasonNumber) => {
+  const fetchEpisodes = async (seasonNumber, keepEpisode = 1) => {
     try {
       const res = await fetch(`/api/tv/${id}/season/${seasonNumber}?language=zh-CN`);
       const data = await res.json();
-      setEpisodes(data.episodes || []);
-      setCurrentEpisode(1);
+      const episodeList = data.episodes || [];
+      setEpisodes(episodeList);
+      setCurrentEpisode(
+        episodeList.some(
+          (episode) => episode.episode_number === keepEpisode,
+        )
+          ? keepEpisode
+          : 1,
+      );
     } catch (error) {
       console.error("Failed to fetch episodes:", error);
     }
@@ -211,7 +377,9 @@ const Watch = () => {
 
   const handleSeasonChange = async (seasonNumber) => {
     setCurrentSeason(seasonNumber);
-    await fetchEpisodes(seasonNumber);
+    setCurrentEpisode(1);
+    recordWatch({ season: seasonNumber, episode: 1, progress: 0, duration: 0 });
+    await fetchEpisodes(seasonNumber, 1);
   };
 
   const getVideoUrl = () => {
@@ -337,7 +505,7 @@ const Watch = () => {
               role="tab"
               aria-selected={playMode === "foreign"}
               className={playMode === "foreign" ? "active" : ""}
-              onClick={() => setPlayMode("foreign")}
+              onClick={() => handleModeChange("foreign")}
             >
               国外线路
             </button>
@@ -346,7 +514,7 @@ const Watch = () => {
               role="tab"
               aria-selected={playMode === "domestic"}
               className={playMode === "domestic" ? "active" : ""}
-              onClick={() => setPlayMode("domestic")}
+              onClick={() => handleModeChange("domestic")}
             >
               国内源
             </button>
@@ -359,6 +527,12 @@ const Watch = () => {
               year={releaseYear}
               type={type}
               initialEpisode={currentEpisode}
+              initialStation={domesticStation}
+              resumeEpisode={currentEpisode}
+              resumeTime={resumeTime}
+              onEpisodeChange={handleDomesticEpisodeChange}
+              onStationChange={handleDomesticStationChange}
+              onProgress={handleDomesticProgress}
               overview={contentInfo?.overview}
               backdropPath={contentInfo?.backdrop_path}
             />
@@ -491,7 +665,7 @@ const Watch = () => {
                         type="button"
                         className={`episode-card ${isCurrentEp ? "active" : ""}`}
                         onClick={() =>
-                          setCurrentEpisode(episode.episode_number)
+                          handleEpisodeSelect(episode.episode_number)
                         }
                       >
                         <div className="episode-number">

@@ -2,6 +2,12 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useLibrary } from "../context/LibraryContext";
 import {
+  getSearchHistory,
+  addSearchHistory,
+  removeSearchHistory,
+  clearSearchHistory,
+} from "../services/history";
+import {
   SearchIcon,
   CloseIcon,
   FilmIcon,
@@ -16,6 +22,7 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [searchHistory, setSearchHistory] = useState([]);
   const searchTimeoutRef = useRef(null);
   const { libraryCount } = useLibrary();
   const location = useLocation();
@@ -80,7 +87,36 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
   };
 
   const handleInputFocus = () => {
+    setSearchHistory(getSearchHistory());
     setIsSearchFocused(true);
+  };
+
+  const handleHistorySelect = (term) => {
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+    setSearchHistory(addSearchHistory(term));
+    setSearchQuery(term);
+    setIsSearchFocused(true);
+    if (onSearch) onSearch(term);
+  };
+
+  const handleHistoryRemove = (term) => {
+    setSearchHistory(removeSearchHistory(term));
+  };
+
+  const handleHistoryClear = () => {
+    setSearchHistory(clearSearchHistory());
+  };
+
+  const handleInputKeyDown = (e) => {
+    if (e.key === "Enter" && searchQuery.trim()) {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+      setSearchHistory(addSearchHistory(searchQuery));
+      if (onSearch) onSearch(searchQuery.trim());
+    }
   };
 
   const handleSearchBlur = () => {
@@ -98,6 +134,9 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
   };
 
   const handleItemSelect = (item) => {
+    if (searchQuery.trim()) {
+      setSearchHistory(addSearchHistory(searchQuery));
+    }
     if (onItemClick) {
       onItemClick(item);
     }
@@ -166,6 +205,7 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
               onChange={handleInputChange}
               onFocus={handleInputFocus}
               onBlur={handleSearchBlur}
+              onKeyDown={handleInputKeyDown}
               className="navbar-search-input"
               autoComplete="off"
               aria-label="搜索电影和电视剧"
@@ -179,6 +219,55 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
               >
                 <CloseIcon size={16} />
               </button>
+            )}
+
+            {/* Recent Search History */}
+            {isSearchFocused && !searchQuery && searchHistory.length > 0 && (
+              <div className="search-results-dropdown search-history-dropdown">
+                <div className="search-history">
+                  <div className="search-history-header">
+                    <span>最近搜索</span>
+                    <button
+                      type="button"
+                      className="search-history-clear"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        handleHistoryClear();
+                      }}
+                    >
+                      清空
+                    </button>
+                  </div>
+                  <div className="search-history-chips">
+                    {searchHistory.map((term) => (
+                      <span key={term} className="search-history-chip">
+                        <button
+                          type="button"
+                          className="search-history-chip-label"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            handleHistorySelect(term);
+                          }}
+                        >
+                          {term}
+                        </button>
+                        <button
+                          type="button"
+                          className="search-history-chip-remove"
+                          aria-label={`删除搜索记录 ${term}`}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleHistoryRemove(term);
+                          }}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
             )}
 
             {/* Inline Search Results Dropdown */}

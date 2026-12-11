@@ -1,6 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import MovieCard from "./MovieCard";
 import { CloseIcon, SearchIcon } from "./Icons";
+import {
+  getSearchHistory,
+  addSearchHistory,
+  removeSearchHistory,
+  clearSearchHistory,
+} from "../services/history";
 
 const SearchModal = ({
   searchResults,
@@ -10,6 +16,7 @@ const SearchModal = ({
   isSearching,
 }) => {
   const [query, setQuery] = useState("");
+  const [searchHistory, setSearchHistory] = useState(() => getSearchHistory());
   const inputRef = useRef(null);
   const debounceTimerRef = useRef(null);
 
@@ -44,6 +51,9 @@ const SearchModal = ({
   }, []);
 
   const handleItemSelect = (item) => {
+    if (query.trim()) {
+      setSearchHistory(addSearchHistory(query));
+    }
     onItemClick(item);
     onClose();
   };
@@ -58,6 +68,26 @@ const SearchModal = ({
     if (e.key === "Escape") {
       onClose();
     }
+  };
+
+  const handleInputKeyDown = (e) => {
+    if (e.key === "Enter" && query.trim()) {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+      setSearchHistory(addSearchHistory(query));
+      onSearch(query.trim());
+    }
+  };
+
+  const handleHistorySelect = (term) => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+    setSearchHistory(addSearchHistory(term));
+    setQuery(term);
+    onSearch(term);
+    inputRef.current?.focus();
   };
 
   const handleClose = () => {
@@ -100,6 +130,7 @@ const SearchModal = ({
             placeholder="搜索电影、电视剧、动漫…"
             value={query}
             onChange={handleInputChange}
+            onKeyDown={handleInputKeyDown}
             className="navbar-search-input"
             style={{
               height: "48px",
@@ -110,6 +141,44 @@ const SearchModal = ({
             autoComplete="off"
           />
         </div>
+
+        {!query && searchHistory.length > 0 && (
+          <div className="search-history search-history-modal">
+            <div className="search-history-header">
+              <span>最近搜索</span>
+              <button
+                type="button"
+                className="search-history-clear"
+                onClick={() => setSearchHistory(clearSearchHistory())}
+              >
+                清空
+              </button>
+            </div>
+            <div className="search-history-chips">
+              {searchHistory.map((term) => (
+                <span key={term} className="search-history-chip">
+                  <button
+                    type="button"
+                    className="search-history-chip-label"
+                    onClick={() => handleHistorySelect(term)}
+                  >
+                    {term}
+                  </button>
+                  <button
+                    type="button"
+                    className="search-history-chip-remove"
+                    aria-label={`删除搜索记录 ${term}`}
+                    onClick={() =>
+                      setSearchHistory(removeSearchHistory(term))
+                    }
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div
           className="search-results"

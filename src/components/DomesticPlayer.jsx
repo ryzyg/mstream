@@ -22,11 +22,22 @@ const findInitialEpisodeIndex = (episodes, type, initialEpisode) => {
   return Math.min(Math.max(Number(initialEpisode) - 1, 0), episodes.length - 1);
 };
 
+const episodeNumberOf = (episode, index) => {
+  const match = String(episode?.name || "").match(/\d+/);
+  return match ? Number(match[0]) : index + 1;
+};
+
 const DomesticPlayer = ({
   title,
   year,
   type,
   initialEpisode = 1,
+  initialStation,
+  resumeEpisode,
+  resumeTime = 0,
+  onEpisodeChange,
+  onStationChange,
+  onProgress,
   overview,
   backdropPath,
 }) => {
@@ -34,7 +45,11 @@ const DomesticPlayer = ({
   const hlsRef = useRef(null);
   const recoveryCountRef = useRef(0);
 
-  const [stationKey, setStationKey] = useState(DOMESTIC_STATIONS[0].key);
+  const [stationKey, setStationKey] = useState(() =>
+    DOMESTIC_STATIONS.some((station) => station.key === initialStation)
+      ? initialStation
+      : DOMESTIC_STATIONS[0].key,
+  );
   const [keyword, setKeyword] = useState(title || "");
   const [query, setQuery] = useState(title || "");
   const [searchNonce, setSearchNonce] = useState(0);
@@ -46,6 +61,12 @@ const DomesticPlayer = ({
   const [currentEpisodeIndex, setCurrentEpisodeIndex] = useState(0);
   const [playerLoading, setPlayerLoading] = useState(false);
   const [playerError, setPlayerError] = useState("");
+
+  const onProgressRef = useRef(onProgress);
+  onProgressRef.current = onProgress;
+  const lastSaveAtRef = useRef(0);
+  const lastProgressRef = useRef(null);
+  const resumeAppliedUrlRef = useRef("");
 
   useEffect(() => {
     setKeyword(title || "");
@@ -111,6 +132,71 @@ const DomesticPlayer = ({
 
   const currentEpisode = selected?.episodes?.[currentEpisodeIndex];
   const currentUrl = currentEpisode?.url || "";
+  const currentEpisodeNumber = currentEpisode
+    ? episodeNumberOf(currentEpisode, currentEpisodeIndex)
+    : null;
+
+  const saveProgress = (progress, duration) => {
+    if (!onProgressRef.current || !currentEpisode) return;
+    if (!Number.isFinite(progress) || progress < 0) return;
+    lastProgressRef.current = {
+      episode: currentEpisodeNumber,
+      station: stationKey,
+      progress,
+      duration: Number.isFinite(duration) ? duration : 0,
+    };
+    onProgressRef.current(lastProgressRef.current);
+  };
+
+  const handleTimeUpdate = (event) => {
+    const video = event.currentTarget;
+    const now = Date.now();
+    // 先记最新位置（卸载时补存），落盘节流约每 5 秒一次。
+    lastProgressRef.current = {
+      episode: currentEpisodeNumber,
+      station: stationKey,
+      progress: video.currentTime || 0,
+      duration: Number.isFinite(video.duration) ? video.duration : 0,
+    };
+    if (now - lastSaveAtRef.current >= 5000) {
+      lastSaveAtRef.current = now;
+      saveProgress(video.currentTime, video.duration);
+    }
+  };
+
+  const handlePauseOrEnded = (event) => {
+    const video = event.currentTarget;
+    lastSaveAtRef.current = Date.now();
+    saveProgress(video.currentTime, video.duration);
+  };
+
+  // 断点续播：同一地址只 seek 一次，进度太靠前/太靠结尾不跳。
+  const maybeResume = (video) => {
+    if (!video || !currentUrl || resumeAppliedUrlRef.current === currentUrl) {
+      return;
+    }
+    const episodeMatches =
+      type === "movie" || currentEpisodeNumber === resumeEpisode;
+    if (!episodeMatches || !(resumeTime > 10)) return;
+    const duration = video.duration;
+    if (!Number.isFinite(duration) || duration - resumeTime <= 30) return;
+    resumeAppliedUrlRef.current = currentUrl;
+    try {
+      video.currentTime = resumeTime;
+    } catch {
+      // 个别浏览器在元数据就绪前拒绝 seek，忽略即可。
+    }
+  };
+
+  // 卸载时补存最后位置。
+  useEffect(
+    () => () => {
+      if (onProgressRef.current && lastProgressRef.current) {
+        onProgressRef.current(lastProgressRef.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     const video = videoRef.current;
@@ -237,9 +323,22 @@ const DomesticPlayer = ({
   const handleSelectCandidate = (item) => {
     setSelected(item);
     setShowCandidates(false);
-    setCurrentEpisodeIndex(
-      findInitialEpisodeIndex(item.episodes, type, initialEpisode),
-    );
+    const index = findInitialEpisodeIndex(item.episodes, type, initialEpisode);
+    setCurrentEpisodeIndex(index);
+    lastProgressRef.current = null;
+    onEpisodeChange?.(episodeNumberOf(item.episodes[index], index));
+  };
+
+  const handleSelectEpisode = (episode, index) => {
+    setCurrentEpisodeIndex(index);
+    lastProgressRef.current = null;
+    lastSaveAtRef.current = 0;
+    onEpisodeChange?.(episodeNumberOf(episode, index));
+  };
+
+  const handleStationChange = (key) => {
+    setStationKey(key);
+    onStationChange?.(key);
   };
 
   const stationName =
@@ -261,7 +360,14 @@ const DomesticPlayer = ({
               ? `https://image.tmdb.org/t/p/w1280${backdropPath}`
               : undefined
           }
-          onCanPlay={() => setPlayerLoading(false)}
+          onLoadedMetadata={(event) => maybeResume(event.currentTarget)}
+          onTimeUpdate={handleTimeUpdate}
+          onPause={handlePauseOrEnded}
+          onEnded={handlePauseOrEnded}
+          onCanPlay={(event) => {
+            maybeResume(event.currentTarget);
+            setPlayerLoading(false);
+          }}
           onPlaying={() => setPlayerLoading(false)}
           onWaiting={() => setPlayerLoading(true)}
           onError={() => {
@@ -315,7 +421,7 @@ const DomesticPlayer = ({
           <select
             id="domesticStation"
             value={stationKey}
-            onChange={(event) => setStationKey(event.target.value)}
+            onChange={(event) => handleStationChange(event.target.value)}
             className="server-dropdown"
           >
             {DOMESTIC_STATIONS.map((station) => (
@@ -398,7 +504,7 @@ const DomesticPlayer = ({
                 className={`episode-card ${
                   index === currentEpisodeIndex ? "active" : ""
                 }`}
-                onClick={() => setCurrentEpisodeIndex(index)}
+                onClick={() => handleSelectEpisode(episode, index)}
               >
                 <div className="episode-number">
                   {type === "movie" ? "播放" : `第 ${index + 1} 集`}

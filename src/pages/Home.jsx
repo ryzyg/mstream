@@ -1,12 +1,33 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import BannerSlider from "../components/BannerSlider";
 import MovieRow from "../components/MovieRow";
 import Modal from "../components/Modal";
 import SearchModal from "../components/SearchModal";
 import { useTMDB } from "../hooks/useTMDB";
+import {
+  getWatchHistory,
+  removeWatchHistory,
+  clearWatchHistory,
+} from "../services/history";
 import "./Home.css";
 
+const formatRelativeTime = (timestamp) => {
+  if (!timestamp) return "";
+  const diff = Date.now() - timestamp;
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return "刚刚";
+  if (minutes < 60) return `${minutes} 分钟前`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} 小时前`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} 天前`;
+  return new Date(timestamp).toLocaleDateString("zh-CN");
+};
+
 const Home = () => {
+  const navigate = useNavigate();
+  const [watchHistory, setWatchHistory] = useState(() => getWatchHistory());
   const [trendingMovies, setTrendingMovies] = useState([]);
   const [trendingTV, setTrendingTV] = useState([]);
   const [trendingAnime, setTrendingAnime] = useState([]);
@@ -30,8 +51,34 @@ const Home = () => {
   } = useTMDB();
 
   useEffect(() => {
+    setWatchHistory(getWatchHistory());
     initializeData();
   }, []);
+
+  const handleContinueClick = (entry) => {
+    const params = new URLSearchParams({
+      type: entry.type,
+      id: String(entry.id),
+    });
+    if (entry.type === "tv") {
+      if (entry.season) params.set("season", String(entry.season));
+      if (entry.episode) params.set("episode", String(entry.episode));
+    }
+    if (entry.mode) params.set("mode", entry.mode);
+    if (entry.mode === "domestic" && entry.station) {
+      params.set("station", entry.station);
+    }
+    navigate(`/watch?${params.toString()}`);
+  };
+
+  const handleContinueRemove = (event, entry) => {
+    event.stopPropagation();
+    setWatchHistory(removeWatchHistory(entry.type, entry.id));
+  };
+
+  const handleContinueClear = () => {
+    setWatchHistory(clearWatchHistory());
+  };
 
   useEffect(() => {
     if (!loading) {
@@ -162,6 +209,96 @@ const Home = () => {
           movies={nowPlayingMovies.slice(0, 10)}
           onItemClick={handleItemClick}
         />
+      )}
+
+      {/* Continue Watching */}
+      {watchHistory.length > 0 && (
+        <section className="continue-watching">
+          <div className="row-header">
+            <h2>继续观看</h2>
+            <button
+              type="button"
+              className="continue-clear-btn"
+              onClick={handleContinueClear}
+            >
+              清空
+            </button>
+          </div>
+          <div className="continue-row">
+            {watchHistory.map((entry) => {
+              const progressPercent =
+                entry.duration > 0 && entry.progress > 0
+                  ? Math.min(
+                      100,
+                      Math.round((entry.progress / entry.duration) * 100),
+                    )
+                  : 0;
+              return (
+                <div
+                  key={`${entry.type}-${entry.id}`}
+                  className="movie-card continue-card"
+                  onClick={() => handleContinueClick(entry)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      handleContinueClick(entry);
+                    }
+                  }}
+                >
+                  <div className="card-image-container">
+                    {entry.posterPath ? (
+                      <img
+                        src={`https://image.tmdb.org/t/p/w500${entry.posterPath}`}
+                        alt={entry.title}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="poster-placeholder">
+                        <span>{entry.title}</span>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      className="continue-remove-btn"
+                      aria-label={`删除观看记录 ${entry.title}`}
+                      title="删除记录"
+                      onClick={(event) => handleContinueRemove(event, entry)}
+                    >
+                      ×
+                    </button>
+                    {progressPercent > 0 && (
+                      <div className="continue-progress">
+                        <div
+                          className="continue-progress-bar"
+                          style={{ width: `${progressPercent}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <div className="card-content">
+                    <h3 className="card-title" title={entry.title}>
+                      {entry.title}
+                    </h3>
+                    <div className="card-meta continue-meta">
+                      {entry.type === "tv" && entry.episode ? (
+                        <span>
+                          第 {entry.season || 1} 季第 {entry.episode} 集
+                        </span>
+                      ) : (
+                        <span>电影</span>
+                      )}
+                      <span className="continue-time">
+                        {formatRelativeTime(entry.updatedAt)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       {/* Tactile Segmented Time-Window Pill */}
