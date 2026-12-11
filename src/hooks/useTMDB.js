@@ -25,6 +25,8 @@ export const useTMDB = () => {
         }
       });
 
+      url.searchParams.set("language", "zh-CN");
+
       return url.toString();
     },
     [getApiBaseUrl],
