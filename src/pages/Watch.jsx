@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTMDB } from "../hooks/useTMDB";
 import { useLibrary } from "../context/LibraryContext";
+import DomesticPlayer from "../components/DomesticPlayer";
 import {
   ArrowLeftIcon,
   StarIcon,
@@ -48,7 +49,7 @@ const Watch = () => {
       defaultSandbox: true,
       getUrl: (s, e) =>
         `https://zoryva.me/embed/${type}/${id}/${type === "tv" ? `/${s}/${e}` : ""}`,
-    },,
+    },
     {
       name: "线路 5",
       defaultSandbox: true,
@@ -124,6 +125,7 @@ const Watch = () => {
   const [contentInfo, setContentInfo] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [playMode, setPlayMode] = useState("foreign");
 
   const { fetchMovieRecommendations, fetchTVRecommendations } = useTMDB();
 
@@ -252,6 +254,11 @@ const Watch = () => {
   }
 
   const title = contentInfo?.title || contentInfo?.name || "观看";
+  const releaseYear = (
+    contentInfo?.release_date ||
+    contentInfo?.first_air_date ||
+    ""
+  ).slice(0, 4);
   const inLib = id ? isInLibrary(id, type) : false;
 
   return (
@@ -298,7 +305,7 @@ const Watch = () => {
               )}
             </button>
 
-            {type === "tv" && (
+            {type === "tv" && playMode === "foreign" && (
               <div className="season-episode-badge">
                 第 {currentSeason} 季 • 第 {currentEpisode} 集
               </div>
@@ -324,6 +331,39 @@ const Watch = () => {
       <div className="watch-container">
         {/* Main Cinema Area */}
         <div className="main-content">
+          <div className="play-mode-switch" role="tablist" aria-label="播放模式">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={playMode === "foreign"}
+              className={playMode === "foreign" ? "active" : ""}
+              onClick={() => setPlayMode("foreign")}
+            >
+              国外线路
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={playMode === "domestic"}
+              className={playMode === "domestic" ? "active" : ""}
+              onClick={() => setPlayMode("domestic")}
+            >
+              国内源
+            </button>
+          </div>
+
+          {playMode === "domestic" ? (
+            <DomesticPlayer
+              key={`${type}-${id}`}
+              title={title}
+              year={releaseYear}
+              type={type}
+              initialEpisode={currentEpisode}
+              overview={contentInfo?.overview}
+              backdropPath={contentInfo?.backdrop_path}
+            />
+          ) : (
+            <>
           <div className="video-player-section">
             <div className="video-container">
               <iframe
@@ -498,6 +538,8 @@ const Watch = () => {
                 </div>
               </div>
             </div>
+          )}
+            </>
           )}
         </div>
 
