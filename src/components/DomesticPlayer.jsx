@@ -6,6 +6,7 @@ import {
   prepareCandidates,
   searchDomesticSource,
 } from "../services/domesticSource";
+import { addSearchHistory } from "../services/history";
 
 const candidateKey = (item) =>
   `${item.vod_id || ""}-${item.vod_name || ""}-${item.vod_year || ""}-${item.sourceId || ""}`;
@@ -25,6 +26,14 @@ const findInitialEpisodeIndex = (episodes, type, initialEpisode) => {
 const episodeNumberOf = (episode, index) => {
   const match = String(episode?.name || "").match(/\d+/);
   return match ? Number(match[0]) : index + 1;
+};
+
+// 按实际高度显示清晰度：2160→4K、1440→2K、1080→1080P……
+const formatQuality = (height) => {
+  if (!height || !Number.isFinite(height)) return "";
+  if (height >= 2160) return "4K";
+  if (height >= 1440) return "2K";
+  return `${height}P`;
 };
 
 const DomesticPlayer = ({
@@ -61,6 +70,12 @@ const DomesticPlayer = ({
   const [currentEpisodeIndex, setCurrentEpisodeIndex] = useState(0);
   const [playerLoading, setPlayerLoading] = useState(false);
   const [playerError, setPlayerError] = useState("");
+  // 清晰度：levels 为 hls 多档列表（单档/原生 HLS 为空），
+  // selectedQuality -1 表示自动（ABR），否则为锁定的 level 下标。
+  const [qualityLevels, setQualityLevels] = useState([]);
+  const [selectedQuality, setSelectedQuality] = useState(-1);
+  const [actualHeight, setActualHeight] = useState(0);
+  const [showQualityMenu, setShowQualityMenu] = useState(false);
 
   const onProgressRef = useRef(onProgress);
   onProgressRef.current = onProgress;
@@ -205,6 +220,10 @@ const DomesticPlayer = ({
     let cancelled = false;
     recoveryCountRef.current = 0;
     setPlayerError("");
+    setQualityLevels([]);
+    setSelectedQuality(-1);
+    setActualHeight(0);
+    setShowQualityMenu(false);
 
     const cleanup = () => {
       if (hlsRef.current) {
@@ -264,11 +283,33 @@ const DomesticPlayer = ({
         const hls = new Hls({
           enableWorker: true,
           lowLatencyMode: false,
+          // 最高画质起播：初始带宽估计拉高，ABR 一上来选最高档；
+          // 不按播放器尺寸封顶。网络跟不上时 ABR 仍会自动降档，不硬锁。
+          abrEwmaDefaultEstimate: 20000000,
+          capLevelToPlayerSize: false,
         });
         hlsRef.current = hls;
         hls.loadSource(currentUrl);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, play);
+        hls.on(Hls.Events.MANIFEST_PARSED, (_event, data) => {
+          if (cancelled) return;
+          const levels = (data?.levels || hls.levels || []).map(
+            (level, index) => ({
+              index,
+              height: level.height || 0,
+              width: level.width || 0,
+              bitrate: level.bitrate || 0,
+            }),
+          );
+          // 只有多档才提供选档菜单；单档只显示分辨率徽标。
+          setQualityLevels(levels.length > 1 ? levels : []);
+          play();
+        });
+        hls.on(Hls.Events.LEVEL_SWITCHED, (_event, data) => {
+          if (cancelled) return;
+          const level = hls.levels?.[data.level];
+          if (level?.height) setActualHeight(level.height);
+        });
         hls.on(Hls.Events.ERROR, (_event, data) => {
           if (!data?.fatal || cancelled) return;
 
@@ -313,6 +354,8 @@ const DomesticPlayer = ({
     event.preventDefault();
     const nextQuery = keyword.trim();
     if (!nextQuery) return;
+    // 手动搜的片名也记入搜索记录（自动匹配的片名不记）。
+    addSearchHistory(nextQuery);
     if (nextQuery === query) {
       setSearchNonce((value) => value + 1);
     } else {
@@ -341,6 +384,20 @@ const DomesticPlayer = ({
     onStationChange?.(key);
   };
 
+  // 选档：-1 恢复自动 ABR，否则锁定该 level。
+  const handleSelectQuality = (levelIndex) => {
+    setSelectedQuality(levelIndex);
+    setShowQualityMenu(false);
+    if (hlsRef.current) {
+      hlsRef.current.currentLevel = levelIndex;
+    }
+  };
+
+  // 原生 HLS / 单档时靠 video 实际尺寸更新徽标。
+  const syncActualHeight = (video) => {
+    if (video?.videoHeight) setActualHeight(video.videoHeight);
+  };
+
   const stationName =
     DOMESTIC_STATIONS.find((station) => station.key === stationKey)?.name ||
     "国内源";
@@ -360,15 +417,23 @@ const DomesticPlayer = ({
               ? `https://image.tmdb.org/t/p/w1280${backdropPath}`
               : undefined
           }
-          onLoadedMetadata={(event) => maybeResume(event.currentTarget)}
+          onLoadedMetadata={(event) => {
+            maybeResume(event.currentTarget);
+            syncActualHeight(event.currentTarget);
+          }}
+          onResize={(event) => syncActualHeight(event.currentTarget)}
           onTimeUpdate={handleTimeUpdate}
           onPause={handlePauseOrEnded}
           onEnded={handlePauseOrEnded}
           onCanPlay={(event) => {
             maybeResume(event.currentTarget);
+            syncActualHeight(event.currentTarget);
             setPlayerLoading(false);
           }}
-          onPlaying={() => setPlayerLoading(false)}
+          onPlaying={(event) => {
+            syncActualHeight(event.currentTarget);
+            setPlayerLoading(false);
+          }}
           onWaiting={() => setPlayerLoading(true)}
           onError={() => {
             if (currentUrl) {
@@ -388,6 +453,69 @@ const DomesticPlayer = ({
                     ? "请选择下方匹配结果开始播放"
                     : "暂未找到可播放的国内源"
                   : "正在加载播放地址…"}
+          </div>
+        )}
+        {actualHeight > 0 && (
+          <div className="domestic-quality">
+            {qualityLevels.length > 1 ? (
+              <>
+                <button
+                  type="button"
+                  className="domestic-quality-badge domestic-quality-btn"
+                  onClick={() => setShowQualityMenu((value) => !value)}
+                  aria-haspopup="listbox"
+                  aria-expanded={showQualityMenu}
+                  title="切换清晰度"
+                >
+                  {selectedQuality === -1
+                    ? `自动 ${formatQuality(actualHeight)}`
+                    : formatQuality(actualHeight)}{" "}
+                  ▾
+                </button>
+                {showQualityMenu && (
+                  <div className="domestic-quality-menu" role="listbox">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={selectedQuality === -1}
+                      className={`domestic-quality-item ${
+                        selectedQuality === -1 ? "active" : ""
+                      }`}
+                      onClick={() => handleSelectQuality(-1)}
+                    >
+                      自动（最高优先）
+                    </button>
+                    {[...qualityLevels]
+                      .sort(
+                        (a, b) =>
+                          b.height - a.height || b.bitrate - a.bitrate,
+                      )
+                      .map((level) => (
+                        <button
+                          key={level.index}
+                          type="button"
+                          role="option"
+                          aria-selected={selectedQuality === level.index}
+                          className={`domestic-quality-item ${
+                            selectedQuality === level.index ? "active" : ""
+                          }`}
+                          onClick={() => handleSelectQuality(level.index)}
+                        >
+                          {formatQuality(level.height) ||
+                            `${level.width}×${level.height}`}
+                          {level.bitrate
+                            ? ` · ${(level.bitrate / 1000000).toFixed(1)} Mbps`
+                            : ""}
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <span className="domestic-quality-badge">
+                {formatQuality(actualHeight)}
+              </span>
+            )}
           </div>
         )}
       </div>

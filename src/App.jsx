@@ -11,6 +11,7 @@ import Disclaimer from "./pages/Disclaimer";
 import { useTMDB } from "./hooks/useTMDB";
 import Footer from "./components/Footer";
 import Library from "./pages/Library";
+import History from "./pages/History";
 import { LibraryProvider } from "./context/LibraryContext";
 
 function App() {
@@ -73,6 +74,7 @@ function App() {
             <Route path="/tv-shows" element={<TVShows />} />
             <Route path="/popular" element={<Popular />} />
             <Route path="/library" element={<Library />} />
+            <Route path="/history" element={<History />} />
             <Route path="/watch" element={<Watch />} />
             <Route path="/about" element={<About />} />
             <Route path="/disclaimer" element={<Disclaimer />} />

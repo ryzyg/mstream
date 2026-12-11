@@ -1706,6 +1706,71 @@ footer-partner-desc {
   pointer-events: none;
 }
 
+/* 清晰度徽标/选档：右上角低调胶囊，不挡字幕与底部控件 */
+.domestic-quality {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+}
+
+.domestic-quality-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.domestic-quality-btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.domestic-quality-btn:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.domestic-quality-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 150px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: rgba(17, 24, 39, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+}
+
+.domestic-quality-item {
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: #ffffff;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.domestic-quality-item:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.domestic-quality-item.active {
+  background: var(--brand-primary);
+  font-weight: 700;
+}
+
 .domestic-controls {
   align-items: flex-start;
 }

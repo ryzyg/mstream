@@ -15,6 +15,7 @@ import {
   FlameIcon,
   StarIcon,
   BookmarkIcon,
+  ClockIcon,
 } from "./Icons";
 
 const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
@@ -24,6 +25,7 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchHistory, setSearchHistory] = useState([]);
   const searchTimeoutRef = useRef(null);
+  const searchInputRef = useRef(null);
   const { libraryCount } = useLibrary();
   const location = useLocation();
 
@@ -84,9 +86,19 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
     if (onSearch) {
       onSearch("");
     }
+    // 清空后保持聚焦并立即显示最近搜索，不用再点一次输入框。
+    setSearchHistory(getSearchHistory());
+    setIsSearchFocused(true);
+    searchInputRef.current?.focus();
   };
 
   const handleInputFocus = () => {
+    setSearchHistory(getSearchHistory());
+    setIsSearchFocused(true);
+  };
+
+  // 输入框已聚焦时再次点击不会触发 focus 事件，用 click 兜底刷新记录下拉。
+  const handleInputClick = () => {
     setSearchHistory(getSearchHistory());
     setIsSearchFocused(true);
   };
@@ -189,6 +201,12 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
               <span className="nav-badge">{libraryCount}</span>
             )}
           </Link>
+          <Link
+            to="/history"
+            className={`nav-link ${isCurrent("/history") ? "active" : ""}`}
+          >
+            <ClockIcon size={16} /> 观看记录
+          </Link>
         </div>
 
         <div className="navbar-search-container">
@@ -199,11 +217,13 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
               <SearchIcon size={18} />
             </span>
             <input
+              ref={searchInputRef}
               type="text"
               placeholder="搜索电影和电视剧…"
               value={searchQuery}
               onChange={handleInputChange}
               onFocus={handleInputFocus}
+              onClick={handleInputClick}
               onBlur={handleSearchBlur}
               onKeyDown={handleInputKeyDown}
               className="navbar-search-input"
@@ -214,6 +234,7 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
               <button
                 type="button"
                 className="search-clear-btn"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={handleClearSearch}
                 aria-label="清除搜索内容"
               >
@@ -400,6 +421,12 @@ const Navbar = ({ onSearch, searchResults, onItemClick, isSearching }) => {
                 <span className="nav-badge">{libraryCount}</span>
               )}
             </Link>
+            <Link
+              to="/history"
+              className={`nav-link ${isCurrent("/history") ? "active" : ""}`}
+              onClick={closeMenu}
+            >
+              <ClockIcon size={18} /> 观看记录 </Link>
           </div>
         </div>
 

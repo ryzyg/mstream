@@ -203,13 +203,12 @@ const Home = () => {
 
   return (
     <div className="home-page">
-      {/* Hero Banner with Now Playing Movies */}
-      {nowPlayingMovies.length > 0 && (
-        <BannerSlider
-          movies={nowPlayingMovies.slice(0, 10)}
-          onItemClick={handleItemClick}
-        />
-      )}
+      {/* Hero Banner: 国产热门与全球热映混合（国产数据在 BannerSlider 内获取，
+          全球热映为空时横幅仍可显示国产条目） */}
+      <BannerSlider
+        movies={nowPlayingMovies.slice(0, 10)}
+        onItemClick={handleItemClick}
+      />
 
       {/* Continue Watching */}
       {watchHistory.length > 0 && (
